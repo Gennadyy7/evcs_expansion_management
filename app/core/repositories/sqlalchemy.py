@@ -22,13 +22,6 @@ class SQLAlchemyRepository[T: Base, ID_contra: int | str | UUID](
             f'[Session ID: {hex(id(self._session))}]'
         )
 
-    @staticmethod
-    def _get_entity_id(entity: T) -> object:
-        identity = inspect(entity).identity
-        if not identity:
-            return 'N/A'
-        return identity[0] if len(identity) == 1 else identity
-
     async def get_by_id(self, entity_id: ID_contra) -> T | None:
         session_id = hex(id(self._session))
         logger.debug(
@@ -110,3 +103,10 @@ class SQLAlchemyRepository[T: Base, ID_contra: int | str | UUID](
         logger.debug(
             f'[{self._model.__name__}] Entity ID: {entity_id} deleted successfully from DB'
         )
+
+    @staticmethod
+    def _get_entity_id(entity: T) -> object:
+        identity = inspect(entity).identity
+        if not identity:
+            return 'N/A'
+        return identity[0] if len(identity) == 1 else identity
