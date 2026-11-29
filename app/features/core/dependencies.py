@@ -6,6 +6,7 @@ from app.core.dependencies import UnitOfWorkDep
 from app.features.core.services.organization_service import (
     OrganizationService,
 )
+from app.features.core.services.program_service import ProgramService
 
 
 def get_organization_service(uow: UnitOfWorkDep) -> OrganizationService:
@@ -15,3 +16,10 @@ def get_organization_service(uow: UnitOfWorkDep) -> OrganizationService:
 OrganizationServiceDep = Annotated[
     OrganizationService, Depends(get_organization_service)
 ]
+
+
+def get_program_service(uow: UnitOfWorkDep) -> ProgramService:
+    return ProgramService(uow)
+
+
+ProgramServiceDep = Annotated[ProgramService, Depends(get_program_service)]

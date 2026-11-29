@@ -58,6 +58,11 @@ class CoreErrorCode(StrEnum):
     )
     ORGANIZATION_IN_USE = 'ORGANIZATION_IN_USE'
 
+    PROGRAM_NOT_FOUND = 'PROGRAM_NOT_FOUND'
+    PROGRAM_CODE_ALREADY_EXISTS = 'PROGRAM_CODE_ALREADY_EXISTS'
+    PROGRAM_IN_USE = 'PROGRAM_IN_USE'
+    PROGRAM_PERIOD_INVALID = 'PROGRAM_PERIOD_INVALID'
+
 
 ORGANIZATION_ALLOWED_SORT_COLUMNS: frozenset[str] = frozenset(
     {
@@ -71,3 +76,18 @@ ORGANIZATION_ALLOWED_SORT_COLUMNS: frozenset[str] = frozenset(
 )
 ORGANIZATION_DEFAULT_SORT_BY: str = 'legal_name'
 ORGANIZATION_DEFAULT_SORT_ORDER: SortOrder = 'asc'
+
+PROGRAM_ALLOWED_SORT_COLUMNS: frozenset[str] = frozenset(
+    {
+        'program_id',
+        'program_code',
+        'name_ru',
+        'period_start',
+        'period_end',
+        'approved_budget_byn',
+        'created_at',
+        'updated_at',
+    }
+)
+PROGRAM_DEFAULT_SORT_BY: str = 'program_code'
+PROGRAM_DEFAULT_SORT_ORDER: SortOrder = 'asc'

@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.core.logging import get_logger
 from app.core.unit_of_work.protocol import UnitOfWorkProtocol
 from app.features.core.repositories.organization import OrganizationRepository
+from app.features.core.repositories.program import ProgramRepository
 from app.features.reference.repositories.charger_type import (
     ChargerTypeRepository,
 )
@@ -32,6 +33,7 @@ class SQLAlchemyUnitOfWork(UnitOfWorkProtocol):
         self._connector_types: ConnectorTypeRepository | None = None
         self._cost_categories: CostCategoryRepository | None = None
         self._organizations: OrganizationRepository | None = None
+        self._programs: ProgramRepository | None = None
         self._project_stages: ProjectStageRepository | None = None
         self._regions: RegionRepository | None = None
         self._site_types: SiteTypeRepository | None = None
@@ -91,6 +93,19 @@ class SQLAlchemyUnitOfWork(UnitOfWorkProtocol):
         return self._organizations
 
     @property
+    def programs(self) -> ProgramRepository:
+        if self._programs is None:
+            logger.error(
+                'Attempted to access programs repository '
+                'outside of context manager block'
+            )
+            raise RuntimeError(
+                'UnitOfWork context is not active. '
+                'Access attributes inside an "async with" block.'
+            )
+        return self._programs
+
+    @property
     def project_stages(self) -> ProjectStageRepository:
         if self._project_stages is None:
             logger.error(
@@ -137,11 +152,11 @@ class SQLAlchemyUnitOfWork(UnitOfWorkProtocol):
             f'Database session opened successfully. '
             f'Session ID: {hex(id(self._session))}'
         )
-
         self._charger_types = ChargerTypeRepository(self._session)
         self._connector_types = ConnectorTypeRepository(self._session)
         self._cost_categories = CostCategoryRepository(self._session)
         self._organizations = OrganizationRepository(self._session)
+        self._programs = ProgramRepository(self._session)
         self._project_stages = ProjectStageRepository(self._session)
         self._regions = RegionRepository(self._session)
         self._site_types = SiteTypeRepository(self._session)

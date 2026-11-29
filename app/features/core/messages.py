@@ -12,6 +12,17 @@ CORE_MESSAGES: dict[str, str] = {
         'в площадках, подключениях к сети, договорах, этапах, '
         'разрешениях или проблемах'
     ),
+    CoreErrorCode.PROGRAM_NOT_FOUND: 'Программа не найдена',
+    CoreErrorCode.PROGRAM_CODE_ALREADY_EXISTS: (
+        'Программа с указанным кодом уже существует'
+    ),
+    CoreErrorCode.PROGRAM_IN_USE: (
+        'Невозможно удалить программу, так как она используется '
+        'в площадках или планах развития сети'
+    ),
+    CoreErrorCode.PROGRAM_PERIOD_INVALID: (
+        'Дата окончания программы не может быть раньше даты начала'
+    ),
 }
 
 

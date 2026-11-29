@@ -2,6 +2,7 @@ from types import TracebackType
 from typing import Protocol, Self
 
 from app.features.core.repositories.organization import OrganizationRepository
+from app.features.core.repositories.program import ProgramRepository
 from app.features.reference.repositories.charger_type import ChargerTypeRepository
 from app.features.reference.repositories.connector_type import (
     ConnectorTypeRepository,
@@ -28,6 +29,9 @@ class UnitOfWorkProtocol(Protocol):
 
     @property
     def organizations(self) -> OrganizationRepository: ...
+
+    @property
+    def programs(self) -> ProgramRepository: ...
 
     @property
     def project_stages(self) -> ProjectStageRepository: ...
