@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import inspect, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import Base
@@ -21,6 +21,13 @@ class SQLAlchemyRepository[T: Base, ID_contra: int | str | UUID](
             f'Initialized {self.__class__.__name__} for model "{self._model.__name__}" '
             f'[Session ID: {hex(id(self._session))}]'
         )
+
+    @staticmethod
+    def _get_entity_id(entity: T) -> object:
+        identity = inspect(entity).identity
+        if not identity:
+            return 'N/A'
+        return identity[0] if len(identity) == 1 else identity
 
     async def get_by_id(self, entity_id: ID_contra) -> T | None:
         session_id = hex(id(self._session))
@@ -65,7 +72,7 @@ class SQLAlchemyRepository[T: Base, ID_contra: int | str | UUID](
         logger.debug(f'[{self._model.__name__}] Executing flush for new entity')
         await self._session.flush()
 
-        entity_id = getattr(entity, 'id', 'N/A')
+        entity_id = self._get_entity_id(entity)
         logger.debug(
             f'[{self._model.__name__}] Entity created and flushed successfully. Assigned ID: {entity_id}'
         )
@@ -73,7 +80,7 @@ class SQLAlchemyRepository[T: Base, ID_contra: int | str | UUID](
 
     async def update(self, entity: T) -> T:
         session_id = hex(id(self._session))
-        entity_id = getattr(entity, 'id', 'N/A')
+        entity_id = self._get_entity_id(entity)
         logger.debug(
             f'[{self._model.__name__}] Updating entity ID: {entity_id} '
             f'[Session ID: {session_id}]'
@@ -92,7 +99,7 @@ class SQLAlchemyRepository[T: Base, ID_contra: int | str | UUID](
 
     async def delete(self, entity: T) -> None:
         session_id = hex(id(self._session))
-        entity_id = getattr(entity, 'id', 'N/A')
+        entity_id = self._get_entity_id(entity)
         logger.debug(
             f'[{self._model.__name__}] Attempting to delete entity ID: {entity_id} '
             f'[Session ID: {session_id}]'
