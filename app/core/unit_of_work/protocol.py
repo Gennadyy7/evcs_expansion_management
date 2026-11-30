@@ -3,6 +3,7 @@ from typing import Protocol, Self
 
 from app.features.core.repositories.organization import OrganizationRepository
 from app.features.core.repositories.program import ProgramRepository
+from app.features.core.repositories.site import SiteRepository
 from app.features.reference.repositories.charger_type import ChargerTypeRepository
 from app.features.reference.repositories.connector_type import (
     ConnectorTypeRepository,
@@ -41,6 +42,9 @@ class UnitOfWorkProtocol(Protocol):
 
     @property
     def site_types(self) -> SiteTypeRepository: ...
+
+    @property
+    def sites(self) -> SiteRepository: ...
 
     async def __aenter__(self) -> Self: ...
 

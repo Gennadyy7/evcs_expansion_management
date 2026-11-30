@@ -23,6 +23,22 @@ CORE_MESSAGES: dict[str, str] = {
     CoreErrorCode.PROGRAM_PERIOD_INVALID: (
         'Дата окончания программы не может быть раньше даты начала'
     ),
+    CoreErrorCode.SITE_NOT_FOUND: 'Площадка не найдена',
+    CoreErrorCode.SITE_CODE_ALREADY_EXISTS: (
+        'Площадка с указанным кодом уже существует'
+    ),
+    CoreErrorCode.SITE_IN_USE: (
+        'Невозможно удалить площадку, так как она используется '
+        'в станциях, подключениях к сети, проектах, '
+        'операционных или финансовых данных, '
+        'а также во внешних идентификаторах интеграции'
+    ),
+    CoreErrorCode.SITE_PROGRAM_NOT_FOUND: 'Указанная программа не найдена',
+    CoreErrorCode.SITE_REGION_NOT_FOUND: 'Указанный регион не найден',
+    CoreErrorCode.SITE_TYPE_NOT_FOUND: 'Указанный тип площадки не найден',
+    CoreErrorCode.SITE_LAND_OWNER_NOT_FOUND: (
+        'Указанный правообладатель земли не найден'
+    ),
 }
 
 

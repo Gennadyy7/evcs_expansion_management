@@ -7,6 +7,7 @@ from app.core.logging import get_logger
 from app.core.unit_of_work.protocol import UnitOfWorkProtocol
 from app.features.core.repositories.organization import OrganizationRepository
 from app.features.core.repositories.program import ProgramRepository
+from app.features.core.repositories.site import SiteRepository
 from app.features.reference.repositories.charger_type import (
     ChargerTypeRepository,
 )
@@ -37,6 +38,7 @@ class SQLAlchemyUnitOfWork(UnitOfWorkProtocol):
         self._project_stages: ProjectStageRepository | None = None
         self._regions: RegionRepository | None = None
         self._site_types: SiteTypeRepository | None = None
+        self._sites: SiteRepository | None = None
         self._committed = False
         logger.debug('SQLAlchemyUnitOfWork initialized with session factory')
 
@@ -144,6 +146,18 @@ class SQLAlchemyUnitOfWork(UnitOfWorkProtocol):
             )
         return self._site_types
 
+    @property
+    def sites(self) -> SiteRepository:
+        if self._sites is None:
+            logger.error(
+                'Attempted to access sites repository outside of context manager block'
+            )
+            raise RuntimeError(
+                'UnitOfWork context is not active. '
+                'Access attributes inside an "async with" block.'
+            )
+        return self._sites
+
     async def __aenter__(self) -> Self:
         logger.debug('Entering UnitOfWork context: opening new database session')
         self._session = self._session_factory()
@@ -160,6 +174,7 @@ class SQLAlchemyUnitOfWork(UnitOfWorkProtocol):
         self._project_stages = ProjectStageRepository(self._session)
         self._regions = RegionRepository(self._session)
         self._site_types = SiteTypeRepository(self._session)
+        self._sites = SiteRepository(self._session)
         self._committed = False
         logger.debug('Repositories initialized for UnitOfWork session')
         return self

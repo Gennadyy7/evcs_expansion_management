@@ -4,8 +4,12 @@ from uuid import UUID
 from fastapi import APIRouter, Path, Query, Response, status
 
 from app.core.pagination import PaginatedResponse
-from app.features.core.constants import OrganizationKind
-from app.features.core.dependencies import OrganizationServiceDep, ProgramServiceDep
+from app.features.core.constants import OrganizationKind, SiteStatus
+from app.features.core.dependencies import (
+    OrganizationServiceDep,
+    ProgramServiceDep,
+    SiteServiceDep,
+)
 from app.features.core.schemas.organization import (
     OrganizationCreate,
     OrganizationResponse,
@@ -16,11 +20,17 @@ from app.features.core.schemas.program import (
     ProgramResponse,
     ProgramUpdate,
 )
+from app.features.core.schemas.site import (
+    SiteCreate,
+    SiteResponse,
+    SiteUpdate,
+)
 
 router = APIRouter(prefix='/core')
 
 _ORGANIZATIONS_TAG = 'Core: Organizations'
 _PROGRAMS_TAG = 'Core: Programs'
+_SITES_TAG = 'Core: Sites'
 
 
 # Organizations
@@ -242,4 +252,132 @@ async def delete_program(
     program_id: Annotated[UUID, Path(description='Unique program identifier')],
 ) -> Response:
     await service.delete_program(program_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# Sites
+
+
+@router.get(
+    '/sites',
+    response_model=PaginatedResponse[SiteResponse],
+    tags=[_SITES_TAG],
+    summary='List sites with pagination, sorting, search and filtering',
+)
+async def list_sites(
+    service: SiteServiceDep,
+    page: Annotated[int, Query(ge=1, description='Page number')] = 1,
+    limit: Annotated[
+        int | None,
+        Query(ge=1, description='Number of items per page'),
+    ] = None,
+    sort_by: Annotated[
+        str | None,
+        Query(
+            description=(
+                'Sort field (site_id, site_code, name_ru, site_status, '
+                'investment_priority, planned_go_live, actual_go_live, '
+                'created_at, updated_at)'
+            )
+        ),
+    ] = None,
+    sort_order: Annotated[
+        str | None,
+        Query(description='Sort direction (asc, desc)'),
+    ] = None,
+    search: Annotated[
+        str | None,
+        Query(
+            min_length=1,
+            max_length=100,
+            description='Search by site code, name or address',
+        ),
+    ] = None,
+    region_id: Annotated[
+        int | None,
+        Query(gt=0, description='Filter by region ID'),
+    ] = None,
+    site_type_id: Annotated[
+        int | None,
+        Query(gt=0, description='Filter by site type ID'),
+    ] = None,
+    site_status: Annotated[
+        SiteStatus | None,
+        Query(description='Filter by site lifecycle status'),
+    ] = None,
+    program_id: Annotated[
+        UUID | None,
+        Query(description='Filter by program ID'),
+    ] = None,
+    investment_priority: Annotated[
+        int | None,
+        Query(ge=1, le=3, description='Filter by investment priority (1-3)'),
+    ] = None,
+) -> PaginatedResponse[SiteResponse]:
+    return await service.list_sites(
+        page=page,
+        limit=limit,
+        sort_by=sort_by,
+        sort_order=sort_order,
+        search=search,
+        region_id=region_id,
+        site_type_id=site_type_id,
+        site_status=site_status,
+        program_id=program_id,
+        investment_priority=investment_priority,
+    )
+
+
+@router.get(
+    '/sites/{site_id}',
+    response_model=SiteResponse,
+    tags=[_SITES_TAG],
+    summary='Get site by ID',
+)
+async def get_site(
+    service: SiteServiceDep,
+    site_id: Annotated[UUID, Path(description='Unique site identifier')],
+) -> SiteResponse:
+    return await service.get_site(site_id)
+
+
+@router.post(
+    '/sites',
+    response_model=SiteResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=[_SITES_TAG],
+    summary='Create a new site',
+)
+async def create_site(
+    service: SiteServiceDep,
+    payload: SiteCreate,
+) -> SiteResponse:
+    return await service.create_site(payload)
+
+
+@router.patch(
+    '/sites/{site_id}',
+    response_model=SiteResponse,
+    tags=[_SITES_TAG],
+    summary='Partially update a site',
+)
+async def update_site(
+    service: SiteServiceDep,
+    site_id: Annotated[UUID, Path(description='Unique site identifier')],
+    payload: SiteUpdate,
+) -> SiteResponse:
+    return await service.update_site(site_id, payload)
+
+
+@router.delete(
+    '/sites/{site_id}',
+    status_code=status.HTTP_204_NO_CONTENT,
+    tags=[_SITES_TAG],
+    summary='Delete a site',
+)
+async def delete_site(
+    service: SiteServiceDep,
+    site_id: Annotated[UUID, Path(description='Unique site identifier')],
+) -> Response:
+    await service.delete_site(site_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

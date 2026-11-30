@@ -63,6 +63,14 @@ class CoreErrorCode(StrEnum):
     PROGRAM_IN_USE = 'PROGRAM_IN_USE'
     PROGRAM_PERIOD_INVALID = 'PROGRAM_PERIOD_INVALID'
 
+    SITE_NOT_FOUND = 'SITE_NOT_FOUND'
+    SITE_CODE_ALREADY_EXISTS = 'SITE_CODE_ALREADY_EXISTS'
+    SITE_IN_USE = 'SITE_IN_USE'
+    SITE_PROGRAM_NOT_FOUND = 'SITE_PROGRAM_NOT_FOUND'
+    SITE_REGION_NOT_FOUND = 'SITE_REGION_NOT_FOUND'
+    SITE_TYPE_NOT_FOUND = 'SITE_TYPE_NOT_FOUND'
+    SITE_LAND_OWNER_NOT_FOUND = 'SITE_LAND_OWNER_NOT_FOUND'
+
 
 ORGANIZATION_ALLOWED_SORT_COLUMNS: frozenset[str] = frozenset(
     {
@@ -91,3 +99,19 @@ PROGRAM_ALLOWED_SORT_COLUMNS: frozenset[str] = frozenset(
 )
 PROGRAM_DEFAULT_SORT_BY: str = 'program_code'
 PROGRAM_DEFAULT_SORT_ORDER: SortOrder = 'asc'
+
+SITE_ALLOWED_SORT_COLUMNS: frozenset[str] = frozenset(
+    {
+        'site_id',
+        'site_code',
+        'name_ru',
+        'site_status',
+        'investment_priority',
+        'planned_go_live',
+        'actual_go_live',
+        'created_at',
+        'updated_at',
+    }
+)
+SITE_DEFAULT_SORT_BY: str = 'site_code'
+SITE_DEFAULT_SORT_ORDER: SortOrder = 'asc'

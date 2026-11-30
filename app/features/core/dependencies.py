@@ -7,6 +7,7 @@ from app.features.core.services.organization_service import (
     OrganizationService,
 )
 from app.features.core.services.program_service import ProgramService
+from app.features.core.services.site_service import SiteService
 
 
 def get_organization_service(uow: UnitOfWorkDep) -> OrganizationService:
@@ -23,3 +24,10 @@ def get_program_service(uow: UnitOfWorkDep) -> ProgramService:
 
 
 ProgramServiceDep = Annotated[ProgramService, Depends(get_program_service)]
+
+
+def get_site_service(uow: UnitOfWorkDep) -> SiteService:
+    return SiteService(uow)
+
+
+SiteServiceDep = Annotated[SiteService, Depends(get_site_service)]
