@@ -7,12 +7,15 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.features.core.constants import SiteStatus
 from app.features.reference.schemas.base import TimestampedResponse
 
+_CODE_PATTERN = r'^[A-Z0-9_-]+$'
+
 
 class SiteBase(BaseModel):
     site_code: str = Field(
         ...,
         min_length=1,
         max_length=50,
+        pattern=_CODE_PATTERN,
         description='Short site code (e.g., "SITE-067")',
     )
     name_ru: str = Field(
@@ -87,6 +90,7 @@ class SiteUpdate(BaseModel):
         None,
         min_length=1,
         max_length=50,
+        pattern=_CODE_PATTERN,
         description='New short site code',
     )
     name_ru: str | None = Field(

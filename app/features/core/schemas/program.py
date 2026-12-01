@@ -6,12 +6,15 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.features.reference.schemas.base import TimestampedResponse
 
+_CODE_PATTERN = r'^[A-Z0-9_-]+$'
+
 
 class ProgramBase(BaseModel):
     program_code: str = Field(
         ...,
         min_length=1,
         max_length=50,
+        pattern=_CODE_PATTERN,
         description='Short program code (e.g., "EVN-2024-2030")',
     )
     name_ru: str = Field(
@@ -46,6 +49,7 @@ class ProgramUpdate(BaseModel):
         None,
         min_length=1,
         max_length=50,
+        pattern=_CODE_PATTERN,
         description='New short program code',
     )
     name_ru: str | None = Field(
