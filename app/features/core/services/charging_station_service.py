@@ -81,34 +81,29 @@ class ChargingStationService:
     async def create_station(
         self, payload: ChargingStationCreate
     ) -> ChargingStationResponse:
-        site = await self._uow.sites.get_by_id(payload.site_id)
-        if site is None:
-            self._raise_reference_not_found(
-                CoreErrorCode.STATION_SITE_NOT_FOUND,
-                'site_id',
-                payload.site_id,
-            )
+        manufacturer = payload.manufacturer
+        if manufacturer is not None:
+            manufacturer = manufacturer.strip() or None
 
-        charger_type = await self._uow.charger_types.get_by_id(payload.charger_type_id)
-        if charger_type is None:
-            self._raise_reference_not_found(
-                CoreErrorCode.STATION_CHARGER_TYPE_NOT_FOUND,
-                'charger_type_id',
-                payload.charger_type_id,
-            )
+        serial_number = payload.serial_number
+        if serial_number is not None:
+            serial_number = serial_number.strip() or None
 
         existing = await self._uow.charging_stations.get_by_code(payload.station_code)
         if existing is not None:
             self._raise_code_already_exists(payload.station_code)
 
-        if payload.manufacturer is not None and payload.serial_number is not None:
+        if manufacturer is not None and serial_number is not None:
             existing = await self._uow.charging_stations.get_by_manufacturer_serial(
-                payload.manufacturer, payload.serial_number
+                manufacturer, serial_number
             )
             if existing is not None:
-                self._raise_manufacturer_serial_exists(
-                    payload.manufacturer, payload.serial_number
-                )
+                self._raise_manufacturer_serial_exists(manufacturer, serial_number)
+
+        await self._validate_references(
+            site_id=payload.site_id,
+            charger_type_id=payload.charger_type_id,
+        )
 
         self._validate_power(
             payload.rated_total_power_kw,
@@ -124,9 +119,9 @@ class ChargingStationService:
             site_id=payload.site_id,
             station_code=payload.station_code,
             charger_type_id=payload.charger_type_id,
-            manufacturer=payload.manufacturer,
+            manufacturer=manufacturer,
             model=payload.model,
-            serial_number=payload.serial_number,
+            serial_number=serial_number,
             rated_total_power_kw=payload.rated_total_power_kw,
             simultaneous_power_limit_kw=payload.simultaneous_power_limit_kw,
             installed_at=payload.installed_at,
@@ -134,12 +129,15 @@ class ChargingStationService:
             retired_at=payload.retired_at,
             lifecycle_status=payload.lifecycle_status,
         )
+
         created = await self._uow.charging_stations.create(station)
         await self._uow.commit()
+
         logger.info(
             f'Created station station_id={created.station_id}, '
             f'station_code={created.station_code!r}'
         )
+
         return ChargingStationResponse.model_validate(created)
 
     async def update_station(
@@ -149,37 +147,9 @@ class ChargingStationService:
     ) -> ChargingStationResponse:
         station = await self._get_station_entity(station_id)
         update_data = payload.model_dump(exclude_unset=True)
+
         if not update_data:
             return ChargingStationResponse.model_validate(station)
-
-        if 'site_id' in update_data and update_data['site_id'] is not None:
-            new_site_id = update_data['site_id']
-            if new_site_id != station.site_id:
-                site = await self._uow.sites.get_by_id(new_site_id)
-                if site is None:
-                    self._raise_reference_not_found(
-                        CoreErrorCode.STATION_SITE_NOT_FOUND,
-                        'site_id',
-                        new_site_id,
-                    )
-            station.site_id = new_site_id
-
-        if (
-            'charger_type_id' in update_data
-            and update_data['charger_type_id'] is not None
-        ):
-            new_charger_type_id = update_data['charger_type_id']
-            if new_charger_type_id != station.charger_type_id:
-                charger_type = await self._uow.charger_types.get_by_id(
-                    new_charger_type_id
-                )
-                if charger_type is None:
-                    self._raise_reference_not_found(
-                        CoreErrorCode.STATION_CHARGER_TYPE_NOT_FOUND,
-                        'charger_type_id',
-                        new_charger_type_id,
-                    )
-            station.charger_type_id = new_charger_type_id
 
         if 'station_code' in update_data and update_data['station_code'] is not None:
             new_code = str(update_data['station_code'])
@@ -189,8 +159,15 @@ class ChargingStationService:
                     self._raise_code_already_exists(new_code)
             station.station_code = new_code
 
+        if 'manufacturer' in update_data and update_data['manufacturer'] is not None:
+            update_data['manufacturer'] = update_data['manufacturer'].strip() or None
+
+        if 'serial_number' in update_data and update_data['serial_number'] is not None:
+            update_data['serial_number'] = update_data['serial_number'].strip() or None
+
         new_manufacturer = update_data.get('manufacturer', station.manufacturer)
         new_serial = update_data.get('serial_number', station.serial_number)
+
         if (
             ('manufacturer' in update_data or 'serial_number' in update_data)
             and new_manufacturer is not None
@@ -205,6 +182,20 @@ class ChargingStationService:
             )
             if existing is not None and existing.station_id != station_id:
                 self._raise_manufacturer_serial_exists(new_manufacturer, new_serial)
+
+        await self._validate_references(
+            site_id=update_data.get('site_id'),
+            charger_type_id=update_data.get('charger_type_id'),
+        )
+
+        if 'site_id' in update_data and update_data['site_id'] is not None:
+            station.site_id = update_data['site_id']
+
+        if (
+            'charger_type_id' in update_data
+            and update_data['charger_type_id'] is not None
+        ):
+            station.charger_type_id = update_data['charger_type_id']
 
         if (
             'rated_total_power_kw' in update_data
@@ -227,6 +218,7 @@ class ChargingStationService:
             'commissioned_at',
             'retired_at',
         )
+
         for field in simple_fields:
             if field in update_data:
                 setattr(station, field, update_data[field])
@@ -236,6 +228,7 @@ class ChargingStationService:
             station.simultaneous_power_limit_kw,
             station_id=station_id,
         )
+
         self._validate_dates(
             station.commissioned_at,
             station.retired_at,
@@ -244,18 +237,23 @@ class ChargingStationService:
 
         updated = await self._uow.charging_stations.update(station)
         await self._uow.commit()
+
         logger.info(
             f'Updated station station_id={updated.station_id}, '
             f'station_code={updated.station_code!r}'
         )
+
         return ChargingStationResponse.model_validate(updated)
 
     async def delete_station(self, station_id: UUID) -> None:
         station = await self._get_station_entity(station_id)
+
         if await self._uow.charging_stations.has_linked_entities(station_id):
             self._raise_in_use(station_id)
+
         await self._uow.charging_stations.delete(station)
         await self._uow.commit()
+
         logger.info(
             f'Deleted station station_id={station_id}, '
             f'station_code={station.station_code!r}'
@@ -266,6 +264,29 @@ class ChargingStationService:
         if station is None:
             self._raise_not_found(station_id)
         return station
+
+    async def _validate_references(
+        self,
+        *,
+        site_id: UUID | None = None,
+        charger_type_id: int | None = None,
+    ) -> None:
+        if site_id is not None:
+            site = await self._uow.sites.get_by_id(site_id)
+            if site is None:
+                self._raise_reference_not_found(
+                    CoreErrorCode.STATION_SITE_NOT_FOUND,
+                    'site_id',
+                    site_id,
+                )
+        if charger_type_id is not None:
+            charger_type = await self._uow.charger_types.get_by_id(charger_type_id)
+            if charger_type is None:
+                self._raise_reference_not_found(
+                    CoreErrorCode.STATION_CHARGER_TYPE_NOT_FOUND,
+                    'charger_type_id',
+                    charger_type_id,
+                )
 
     def _validate_power(
         self,
@@ -353,25 +374,21 @@ class ChargingStationService:
         )
 
     def _raise_power_invalid(self, station_id: UUID | None = None) -> NoReturn:
-        detail: dict[str, object] = {
-            'code': CoreErrorCode.STATION_POWER_INVALID,
-            'message': get_core_message(CoreErrorCode.STATION_POWER_INVALID),
-        }
-        if station_id is not None:
-            detail['station_id'] = str(station_id)
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=detail,
+            detail={
+                'code': CoreErrorCode.STATION_POWER_INVALID,
+                'message': get_core_message(CoreErrorCode.STATION_POWER_INVALID),
+                **({'station_id': str(station_id)} if station_id is not None else {}),
+            },
         )
 
     def _raise_dates_invalid(self, station_id: UUID | None = None) -> NoReturn:
-        detail: dict[str, object] = {
-            'code': CoreErrorCode.STATION_DATES_INVALID,
-            'message': get_core_message(CoreErrorCode.STATION_DATES_INVALID),
-        }
-        if station_id is not None:
-            detail['station_id'] = str(station_id)
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=detail,
+            detail={
+                'code': CoreErrorCode.STATION_DATES_INVALID,
+                'message': get_core_message(CoreErrorCode.STATION_DATES_INVALID),
+                **({'station_id': str(station_id)} if station_id is not None else {}),
+            },
         )

@@ -37,6 +37,7 @@ from app.features.pm.models import CommissioningTest, DeliveryItem
 from app.features.reference.repositories.utils import escape_like_pattern
 
 logger = get_logger(__name__)
+
 _STATION_SORT_COLUMNS: dict[str, InstrumentedAttribute[object]] = {
     'station_id': ChargingStation.station_id,
     'station_code': ChargingStation.station_code,
@@ -101,86 +102,103 @@ class ChargingStationRepository(SQLAlchemyRepository[ChargingStation, UUID]):
             f'[{self._model.__name__}] Checking linked entities '
             f'for station_id={station_id}'
         )
-        direct_checks: list[ColumnElement[bool]] = [
-            exists().where(DeliveryItem.station_id == station_id),
-            exists().where(CapexActual.station_id == station_id),
-            exists().where(OpexEntry.station_id == station_id),
-            exists().where(RevenueEntry.station_id == station_id),
-            exists().where(CapexAllocation.station_id == station_id),
-            exists().where(OpexAllocation.station_id == station_id),
-            exists().where(RevenueAllocation.station_id == station_id),
-            exists().where(Alarm.station_id == station_id),
-            exists().where(ExternalIdentity.station_id == station_id),
+
+        direct_checks = [
+            select(exists().where(DeliveryItem.station_id == station_id)),
+            select(exists().where(CapexActual.station_id == station_id)),
+            select(exists().where(OpexEntry.station_id == station_id)),
+            select(exists().where(RevenueEntry.station_id == station_id)),
+            select(exists().where(CapexAllocation.station_id == station_id)),
+            select(exists().where(OpexAllocation.station_id == station_id)),
+            select(exists().where(RevenueAllocation.station_id == station_id)),
+            select(exists().where(Alarm.station_id == station_id)),
+            select(exists().where(ExternalIdentity.station_id == station_id)),
         ]
-        for check in direct_checks:
-            stmt = select(check)
+        for stmt in direct_checks:
             result = await self._session.execute(stmt)
             if bool(result.scalar()):
                 return True
-        evse_checks: list[ColumnElement[bool]] = [
-            exists().where(
-                and_(
-                    CommissioningTest.evse_id == Evse.evse_id,
-                    Evse.station_id == station_id,
+
+        evse_checks = [
+            select(
+                exists().where(
+                    and_(
+                        CommissioningTest.evse_id == Evse.evse_id,
+                        Evse.station_id == station_id,
+                    )
                 )
             ),
-            exists().where(
-                and_(
-                    ChargingSession.evse_id == Evse.evse_id,
-                    Evse.station_id == station_id,
+            select(
+                exists().where(
+                    and_(
+                        ChargingSession.evse_id == Evse.evse_id,
+                        Evse.station_id == station_id,
+                    )
                 )
             ),
-            exists().where(
-                and_(
-                    Outage.evse_id == Evse.evse_id,
-                    Evse.station_id == station_id,
+            select(
+                exists().where(
+                    and_(
+                        Outage.evse_id == Evse.evse_id,
+                        Evse.station_id == station_id,
+                    )
                 )
             ),
-            exists().where(
-                and_(
-                    EvseDaily.evse_id == Evse.evse_id,
-                    Evse.station_id == station_id,
+            select(
+                exists().where(
+                    and_(
+                        EvseDaily.evse_id == Evse.evse_id,
+                        Evse.station_id == station_id,
+                    )
                 )
             ),
-            exists().where(
-                and_(
-                    ExternalIdentity.evse_id == Evse.evse_id,
-                    Evse.station_id == station_id,
+            select(
+                exists().where(
+                    and_(
+                        ExternalIdentity.evse_id == Evse.evse_id,
+                        Evse.station_id == station_id,
+                    )
                 )
             ),
-            exists().where(
-                and_(
-                    Alarm.evse_id == Evse.evse_id,
-                    Evse.station_id == station_id,
-                )
-            ),
-        ]
-        for check in evse_checks:
-            stmt = select(check)
-            result = await self._session.execute(stmt)
-            if bool(result.scalar()):
-                return True
-        connector_checks: list[ColumnElement[bool]] = [
-            exists().where(
-                and_(
-                    ChargingSession.connector_id == Connector.connector_id,
-                    Connector.evse_id == Evse.evse_id,
-                    Evse.station_id == station_id,
-                )
-            ),
-            exists().where(
-                and_(
-                    ExternalIdentity.connector_id == Connector.connector_id,
-                    Connector.evse_id == Evse.evse_id,
-                    Evse.station_id == station_id,
+            select(
+                exists().where(
+                    and_(
+                        Alarm.evse_id == Evse.evse_id,
+                        Evse.station_id == station_id,
+                    )
                 )
             ),
         ]
-        for check in connector_checks:
-            stmt = select(check)
+        for stmt in evse_checks:
             result = await self._session.execute(stmt)
             if bool(result.scalar()):
                 return True
+
+        connector_checks = [
+            select(
+                exists().where(
+                    and_(
+                        ChargingSession.connector_id == Connector.connector_id,
+                        Connector.evse_id == Evse.evse_id,
+                        Evse.station_id == station_id,
+                    )
+                )
+            ),
+            select(
+                exists().where(
+                    and_(
+                        ExternalIdentity.connector_id == Connector.connector_id,
+                        Connector.evse_id == Evse.evse_id,
+                        Evse.station_id == station_id,
+                    )
+                )
+            ),
+        ]
+        for stmt in connector_checks:
+            result = await self._session.execute(stmt)
+            if bool(result.scalar()):
+                return True
+
         return False
 
     async def list_paginated(
@@ -201,13 +219,18 @@ class ChargingStationRepository(SQLAlchemyRepository[ChargingStation, UUID]):
             f'charger_type_id={charger_type_id}, '
             f'lifecycle_status={lifecycle_status})'
         )
+
         filters: list[ColumnElement[bool]] = []
+
         if site_id is not None:
             filters.append(ChargingStation.site_id == site_id)
+
         if charger_type_id is not None:
             filters.append(ChargingStation.charger_type_id == charger_type_id)
+
         if lifecycle_status is not None:
             filters.append(ChargingStation.lifecycle_status == lifecycle_status)
+
         if search is not None:
             escaped = escape_like_pattern(search.strip())
             if escaped:
@@ -220,15 +243,19 @@ class ChargingStationRepository(SQLAlchemyRepository[ChargingStation, UUID]):
                         ChargingStation.serial_number.ilike(pattern, escape='\\'),
                     )
                 )
+
         count_stmt = select(func.count()).select_from(ChargingStation).where(*filters)
         count_result = await self._session.execute(count_stmt)
         total_items = int(count_result.scalar_one())
+
         if total_items == 0:
             return [], 0
+
         sort_column = _STATION_SORT_COLUMNS[sort.sort_by]
         primary_order: UnaryExpression[object] = (
             sort_column.asc() if sort.sort_order == 'asc' else sort_column.desc()
         )
+
         items_stmt = (
             select(ChargingStation)
             .where(*filters)
@@ -238,7 +265,9 @@ class ChargingStationRepository(SQLAlchemyRepository[ChargingStation, UUID]):
         )
         items_result = await self._session.execute(items_stmt)
         items = list(items_result.scalars().all())
+
         logger.debug(
             f'[{self._model.__name__}] Retrieved {len(items)} of {total_items} stations'
         )
+
         return items, total_items
