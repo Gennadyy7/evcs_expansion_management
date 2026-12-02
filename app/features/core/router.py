@@ -398,7 +398,7 @@ async def delete_site(
 
 
 @router.get(
-    '/stations',
+    '/charging-stations',
     response_model=PaginatedResponse[ChargingStationResponse],
     tags=[_STATIONS_TAG],
     summary='List charging stations with pagination, sorting, search and filtering',
@@ -458,7 +458,7 @@ async def list_stations(
 
 
 @router.get(
-    '/stations/{station_id}',
+    '/charging-stations/{station_id}',
     response_model=ChargingStationResponse,
     tags=[_STATIONS_TAG],
     summary='Get charging station by ID',
@@ -471,7 +471,7 @@ async def get_station(
 
 
 @router.post(
-    '/stations',
+    '/charging-stations',
     response_model=ChargingStationResponse,
     status_code=status.HTTP_201_CREATED,
     tags=[_STATIONS_TAG],
@@ -485,7 +485,7 @@ async def create_station(
 
 
 @router.patch(
-    '/stations/{station_id}',
+    '/charging-stations/{station_id}',
     response_model=ChargingStationResponse,
     tags=[_STATIONS_TAG],
     summary='Partially update a charging station',
@@ -499,7 +499,7 @@ async def update_station(
 
 
 @router.delete(
-    '/stations/{station_id}',
+    '/charging-stations/{station_id}',
     status_code=status.HTTP_204_NO_CONTENT,
     tags=[_STATIONS_TAG],
     summary='Delete a charging station',
