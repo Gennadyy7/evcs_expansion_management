@@ -84,7 +84,9 @@ class ChargingStationService:
         manufacturer = payload.manufacturer
         if manufacturer is not None:
             manufacturer = manufacturer.strip() or None
-
+        model = payload.model
+        if model is not None:
+            model = model.strip() or None
         serial_number = payload.serial_number
         if serial_number is not None:
             serial_number = serial_number.strip() or None
@@ -161,7 +163,8 @@ class ChargingStationService:
 
         if 'manufacturer' in update_data and update_data['manufacturer'] is not None:
             update_data['manufacturer'] = update_data['manufacturer'].strip() or None
-
+        if 'model' in update_data and update_data['model'] is not None:
+            update_data['model'] = update_data['model'].strip() or None
         if 'serial_number' in update_data and update_data['serial_number'] is not None:
             update_data['serial_number'] = update_data['serial_number'].strip() or None
 
@@ -198,22 +201,25 @@ class ChargingStationService:
             station.charger_type_id = update_data['charger_type_id']
 
         if (
-            'rated_total_power_kw' in update_data
-            and update_data['rated_total_power_kw'] is not None
-        ):
-            station.rated_total_power_kw = update_data['rated_total_power_kw']
-
-        if (
             'lifecycle_status' in update_data
             and update_data['lifecycle_status'] is not None
         ):
             station.lifecycle_status = update_data['lifecycle_status']
 
+        if (
+            'rated_total_power_kw' in update_data
+            and update_data['rated_total_power_kw'] is not None
+        ):
+            station.rated_total_power_kw = update_data['rated_total_power_kw']
+        if 'simultaneous_power_limit_kw' in update_data:
+            station.simultaneous_power_limit_kw = update_data[
+                'simultaneous_power_limit_kw'
+            ]
+
         simple_fields = (
             'manufacturer',
             'model',
             'serial_number',
-            'simultaneous_power_limit_kw',
             'installed_at',
             'commissioned_at',
             'retired_at',
