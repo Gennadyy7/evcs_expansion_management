@@ -122,7 +122,7 @@ class ChargingStationService:
             station_code=payload.station_code,
             charger_type_id=payload.charger_type_id,
             manufacturer=manufacturer,
-            model=payload.model,
+            model=model,
             serial_number=serial_number,
             rated_total_power_kw=payload.rated_total_power_kw,
             simultaneous_power_limit_kw=payload.simultaneous_power_limit_kw,
