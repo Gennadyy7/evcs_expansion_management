@@ -5,6 +5,9 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.logging import get_logger
 from app.core.unit_of_work.protocol import UnitOfWorkProtocol
+from app.features.core.repositories.charging_station import (
+    ChargingStationRepository,
+)
 from app.features.core.repositories.organization import OrganizationRepository
 from app.features.core.repositories.program import ProgramRepository
 from app.features.core.repositories.site import SiteRepository
@@ -31,6 +34,7 @@ class SQLAlchemyUnitOfWork(UnitOfWorkProtocol):
         self._session_factory = session_factory
         self._session: AsyncSession | None = None
         self._charger_types: ChargerTypeRepository | None = None
+        self._charging_stations: ChargingStationRepository | None = None
         self._connector_types: ConnectorTypeRepository | None = None
         self._cost_categories: CostCategoryRepository | None = None
         self._organizations: OrganizationRepository | None = None
@@ -54,6 +58,19 @@ class SQLAlchemyUnitOfWork(UnitOfWorkProtocol):
                 'Access attributes inside an "async with" block.'
             )
         return self._charger_types
+
+    @property
+    def charging_stations(self) -> ChargingStationRepository:
+        if self._charging_stations is None:
+            logger.error(
+                'Attempted to access charging_stations repository '
+                'outside of context manager block'
+            )
+            raise RuntimeError(
+                'UnitOfWork context is not active. '
+                'Access attributes inside an "async with" block.'
+            )
+        return self._charging_stations
 
     @property
     def connector_types(self) -> ConnectorTypeRepository:
@@ -167,6 +184,7 @@ class SQLAlchemyUnitOfWork(UnitOfWorkProtocol):
             f'Session ID: {hex(id(self._session))}'
         )
         self._charger_types = ChargerTypeRepository(self._session)
+        self._charging_stations = ChargingStationRepository(self._session)
         self._connector_types = ConnectorTypeRepository(self._session)
         self._cost_categories = CostCategoryRepository(self._session)
         self._organizations = OrganizationRepository(self._session)

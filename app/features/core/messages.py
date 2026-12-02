@@ -39,6 +39,30 @@ CORE_MESSAGES: dict[str, str] = {
     CoreErrorCode.SITE_LAND_OWNER_NOT_FOUND: (
         'Указанный правообладатель земли не найден'
     ),
+    CoreErrorCode.STATION_NOT_FOUND: 'Зарядная станция не найдена',
+    CoreErrorCode.STATION_CODE_ALREADY_EXISTS: (
+        'Зарядная станция с указанным кодом уже существует'
+    ),
+    CoreErrorCode.STATION_MANUFACTURER_SERIAL_ALREADY_EXISTS: (
+        'Зарядная станция с указанной комбинацией производителя '
+        'и серийного номера уже существует'
+    ),
+    CoreErrorCode.STATION_IN_USE: (
+        'Невозможно удалить зарядную станцию, так как она используется '
+        'в поставках, финансовых данных, авариях, сеансах зарядки '
+        'или внешних идентификаторах интеграции'
+    ),
+    CoreErrorCode.STATION_SITE_NOT_FOUND: 'Указанная площадка не найдена',
+    CoreErrorCode.STATION_CHARGER_TYPE_NOT_FOUND: (
+        'Указанный тип зарядного оборудования не найден'
+    ),
+    CoreErrorCode.STATION_POWER_INVALID: (
+        'Ограничение одновременной мощности должно быть больше нуля '
+        'и не превышать паспортную мощность станции'
+    ),
+    CoreErrorCode.STATION_DATES_INVALID: (
+        'Дата вывода из эксплуатации не может быть раньше даты ввода в эксплуатацию'
+    ),
 }
 
 

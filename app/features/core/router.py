@@ -4,11 +4,21 @@ from uuid import UUID
 from fastapi import APIRouter, Path, Query, Response, status
 
 from app.core.pagination import PaginatedResponse
-from app.features.core.constants import OrganizationKind, SiteStatus
+from app.features.core.constants import (
+    OrganizationKind,
+    SiteStatus,
+    StationLifecycleStatus,
+)
 from app.features.core.dependencies import (
+    ChargingStationServiceDep,
     OrganizationServiceDep,
     ProgramServiceDep,
     SiteServiceDep,
+)
+from app.features.core.schemas.charging_station import (
+    ChargingStationCreate,
+    ChargingStationResponse,
+    ChargingStationUpdate,
 )
 from app.features.core.schemas.organization import (
     OrganizationCreate,
@@ -31,6 +41,7 @@ router = APIRouter(prefix='/core')
 _ORGANIZATIONS_TAG = 'Core: Organizations'
 _PROGRAMS_TAG = 'Core: Programs'
 _SITES_TAG = 'Core: Sites'
+_STATIONS_TAG = 'Core: Charging Stations'
 
 
 # Organizations
@@ -380,4 +391,122 @@ async def delete_site(
     site_id: Annotated[UUID, Path(description='Unique site identifier')],
 ) -> Response:
     await service.delete_site(site_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# Charging Stations
+
+
+@router.get(
+    '/stations',
+    response_model=PaginatedResponse[ChargingStationResponse],
+    tags=[_STATIONS_TAG],
+    summary='List charging stations with pagination, sorting, search and filtering',
+)
+async def list_stations(
+    service: ChargingStationServiceDep,
+    page: Annotated[int, Query(ge=1, description='Page number')] = 1,
+    limit: Annotated[
+        int | None,
+        Query(ge=1, description='Number of items per page'),
+    ] = None,
+    sort_by: Annotated[
+        str | None,
+        Query(
+            description=(
+                'Sort field (station_id, station_code, '
+                'rated_total_power_kw, installed_at, commissioned_at, '
+                'retired_at, lifecycle_status, created_at, updated_at)'
+            )
+        ),
+    ] = None,
+    sort_order: Annotated[
+        str | None,
+        Query(description='Sort direction (asc, desc)'),
+    ] = None,
+    search: Annotated[
+        str | None,
+        Query(
+            min_length=1,
+            max_length=100,
+            description='Search by station code, manufacturer, model or serial number',
+        ),
+    ] = None,
+    site_id: Annotated[
+        UUID | None,
+        Query(description='Filter by site ID'),
+    ] = None,
+    charger_type_id: Annotated[
+        int | None,
+        Query(gt=0, description='Filter by charger type ID'),
+    ] = None,
+    lifecycle_status: Annotated[
+        StationLifecycleStatus | None,
+        Query(description='Filter by station lifecycle status'),
+    ] = None,
+) -> PaginatedResponse[ChargingStationResponse]:
+    return await service.list_stations(
+        page=page,
+        limit=limit,
+        sort_by=sort_by,
+        sort_order=sort_order,
+        search=search,
+        site_id=site_id,
+        charger_type_id=charger_type_id,
+        lifecycle_status=lifecycle_status,
+    )
+
+
+@router.get(
+    '/stations/{station_id}',
+    response_model=ChargingStationResponse,
+    tags=[_STATIONS_TAG],
+    summary='Get charging station by ID',
+)
+async def get_station(
+    service: ChargingStationServiceDep,
+    station_id: Annotated[UUID, Path(description='Unique charging station identifier')],
+) -> ChargingStationResponse:
+    return await service.get_station(station_id)
+
+
+@router.post(
+    '/stations',
+    response_model=ChargingStationResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=[_STATIONS_TAG],
+    summary='Create a new charging station',
+)
+async def create_station(
+    service: ChargingStationServiceDep,
+    payload: ChargingStationCreate,
+) -> ChargingStationResponse:
+    return await service.create_station(payload)
+
+
+@router.patch(
+    '/stations/{station_id}',
+    response_model=ChargingStationResponse,
+    tags=[_STATIONS_TAG],
+    summary='Partially update a charging station',
+)
+async def update_station(
+    service: ChargingStationServiceDep,
+    station_id: Annotated[UUID, Path(description='Unique charging station identifier')],
+    payload: ChargingStationUpdate,
+) -> ChargingStationResponse:
+    return await service.update_station(station_id, payload)
+
+
+@router.delete(
+    '/stations/{station_id}',
+    status_code=status.HTTP_204_NO_CONTENT,
+    tags=[_STATIONS_TAG],
+    summary='Delete a charging station',
+)
+async def delete_station(
+    service: ChargingStationServiceDep,
+    station_id: Annotated[UUID, Path(description='Unique charging station identifier')],
+) -> Response:
+    await service.delete_station(station_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

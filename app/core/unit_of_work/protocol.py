@@ -1,6 +1,9 @@
 from types import TracebackType
 from typing import Protocol, Self
 
+from app.features.core.repositories.charging_station import (
+    ChargingStationRepository,
+)
 from app.features.core.repositories.organization import OrganizationRepository
 from app.features.core.repositories.program import ProgramRepository
 from app.features.core.repositories.site import SiteRepository
@@ -21,6 +24,9 @@ from app.features.reference.repositories.site_type import SiteTypeRepository
 class UnitOfWorkProtocol(Protocol):
     @property
     def charger_types(self) -> ChargerTypeRepository: ...
+
+    @property
+    def charging_stations(self) -> ChargingStationRepository: ...
 
     @property
     def connector_types(self) -> ConnectorTypeRepository: ...

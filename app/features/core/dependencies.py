@@ -3,6 +3,9 @@ from typing import Annotated
 from fastapi import Depends
 
 from app.core.dependencies import UnitOfWorkDep
+from app.features.core.services.charging_station_service import (
+    ChargingStationService,
+)
 from app.features.core.services.organization_service import (
     OrganizationService,
 )
@@ -31,3 +34,12 @@ def get_site_service(uow: UnitOfWorkDep) -> SiteService:
 
 
 SiteServiceDep = Annotated[SiteService, Depends(get_site_service)]
+
+
+def get_charging_station_service(uow: UnitOfWorkDep) -> ChargingStationService:
+    return ChargingStationService(uow)
+
+
+ChargingStationServiceDep = Annotated[
+    ChargingStationService, Depends(get_charging_station_service)
+]
