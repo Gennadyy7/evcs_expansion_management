@@ -5,12 +5,15 @@ from fastapi import APIRouter, Path, Query, Response, status
 
 from app.core.pagination import PaginatedResponse
 from app.features.core.constants import (
+    CurrentKind,
+    EvseLifecycleStatus,
     OrganizationKind,
     SiteStatus,
     StationLifecycleStatus,
 )
 from app.features.core.dependencies import (
     ChargingStationServiceDep,
+    EvseServiceDep,
     OrganizationServiceDep,
     ProgramServiceDep,
     SiteServiceDep,
@@ -19,6 +22,11 @@ from app.features.core.schemas.charging_station import (
     ChargingStationCreate,
     ChargingStationResponse,
     ChargingStationUpdate,
+)
+from app.features.core.schemas.evse import (
+    EvseCreate,
+    EvseResponse,
+    EvseUpdate,
 )
 from app.features.core.schemas.organization import (
     OrganizationCreate,
@@ -42,9 +50,12 @@ _ORGANIZATIONS_TAG = 'Core: Organizations'
 _PROGRAMS_TAG = 'Core: Programs'
 _SITES_TAG = 'Core: Sites'
 _STATIONS_TAG = 'Core: Charging Stations'
+_EVSES_TAG = 'Core: EVSEs'
 
 
+# ──────────────────────────────────────────────
 # Organizations
+# ──────────────────────────────────────────────
 
 
 @router.get(
@@ -163,7 +174,9 @@ async def delete_organization(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+# ──────────────────────────────────────────────
 # Programs
+# ──────────────────────────────────────────────
 
 
 @router.get(
@@ -266,7 +279,9 @@ async def delete_program(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+# ──────────────────────────────────────────────
 # Sites
+# ──────────────────────────────────────────────
 
 
 @router.get(
@@ -394,14 +409,16 @@ async def delete_site(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+# ──────────────────────────────────────────────
 # Charging Stations
+# ──────────────────────────────────────────────
 
 
 @router.get(
     '/charging-stations',
     response_model=PaginatedResponse[ChargingStationResponse],
     tags=[_STATIONS_TAG],
-    summary='List charging stations with pagination, sorting, search and filtering',
+    summary=('List charging stations with pagination, sorting, search and filtering'),
 )
 async def list_stations(
     service: ChargingStationServiceDep,
@@ -429,7 +446,9 @@ async def list_stations(
         Query(
             min_length=1,
             max_length=100,
-            description='Search by station code, manufacturer, model or serial number',
+            description=(
+                'Search by station code, manufacturer, model or serial number'
+            ),
         ),
     ] = None,
     site_id: Annotated[
@@ -509,4 +528,124 @@ async def delete_station(
     station_id: Annotated[UUID, Path(description='Unique charging station identifier')],
 ) -> Response:
     await service.delete_station(station_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# ──────────────────────────────────────────────
+# EVSEs
+# ──────────────────────────────────────────────
+
+
+@router.get(
+    '/evses',
+    response_model=PaginatedResponse[EvseResponse],
+    tags=[_EVSES_TAG],
+    summary='List EVSEs with pagination, sorting, search and filtering',
+)
+async def list_evses(
+    service: EvseServiceDep,
+    page: Annotated[int, Query(ge=1, description='Page number')] = 1,
+    limit: Annotated[
+        int | None,
+        Query(ge=1, description='Number of items per page'),
+    ] = None,
+    sort_by: Annotated[
+        str | None,
+        Query(
+            description=(
+                'Sort field (evse_id, evse_code, position_number, '
+                'nominal_power_kw, current_kind, commissioned_at, '
+                'retired_at, lifecycle_status, created_at, updated_at)'
+            )
+        ),
+    ] = None,
+    sort_order: Annotated[
+        str | None,
+        Query(description='Sort direction (asc, desc)'),
+    ] = None,
+    search: Annotated[
+        str | None,
+        Query(
+            min_length=1,
+            max_length=100,
+            description='Search by EVSE code',
+        ),
+    ] = None,
+    station_id: Annotated[
+        UUID | None,
+        Query(description='Filter by station ID'),
+    ] = None,
+    current_kind: Annotated[
+        CurrentKind | None,
+        Query(description='Filter by current kind (AC, DC)'),
+    ] = None,
+    lifecycle_status: Annotated[
+        EvseLifecycleStatus | None,
+        Query(description='Filter by EVSE lifecycle status'),
+    ] = None,
+) -> PaginatedResponse[EvseResponse]:
+    return await service.list_evses(
+        page=page,
+        limit=limit,
+        sort_by=sort_by,
+        sort_order=sort_order,
+        search=search,
+        station_id=station_id,
+        current_kind=current_kind,
+        lifecycle_status=lifecycle_status,
+    )
+
+
+@router.get(
+    '/evses/{evse_id}',
+    response_model=EvseResponse,
+    tags=[_EVSES_TAG],
+    summary='Get EVSE by ID',
+)
+async def get_evse(
+    service: EvseServiceDep,
+    evse_id: Annotated[UUID, Path(description='Unique EVSE identifier')],
+) -> EvseResponse:
+    return await service.get_evse(evse_id)
+
+
+@router.post(
+    '/evses',
+    response_model=EvseResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=[_EVSES_TAG],
+    summary='Create a new EVSE',
+)
+async def create_evse(
+    service: EvseServiceDep,
+    payload: EvseCreate,
+) -> EvseResponse:
+    return await service.create_evse(payload)
+
+
+@router.patch(
+    '/evses/{evse_id}',
+    response_model=EvseResponse,
+    tags=[_EVSES_TAG],
+    summary='Partially update an EVSE',
+)
+async def update_evse(
+    service: EvseServiceDep,
+    evse_id: Annotated[UUID, Path(description='Unique EVSE identifier')],
+    payload: EvseUpdate,
+) -> EvseResponse:
+    return await service.update_evse(evse_id, payload)
+
+
+@router.delete(
+    '/evses/{evse_id}',
+    status_code=status.HTTP_204_NO_CONTENT,
+    tags=[_EVSES_TAG],
+    summary='Delete an EVSE',
+)
+async def delete_evse(
+    service: EvseServiceDep,
+    evse_id: Annotated[UUID, Path(description='Unique EVSE identifier')],
+) -> Response:
+    await service.delete_evse(evse_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

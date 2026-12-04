@@ -78,6 +78,12 @@ class CoreErrorCode(StrEnum):
     STATION_CHARGER_TYPE_NOT_FOUND = 'STATION_CHARGER_TYPE_NOT_FOUND'
     STATION_POWER_INVALID = 'STATION_POWER_INVALID'
     STATION_DATES_INVALID = 'STATION_DATES_INVALID'
+    EVSE_NOT_FOUND = 'EVSE_NOT_FOUND'
+    EVSE_CODE_ALREADY_EXISTS = 'EVSE_CODE_ALREADY_EXISTS'
+    EVSE_STATION_POSITION_ALREADY_EXISTS = 'EVSE_STATION_POSITION_ALREADY_EXISTS'
+    EVSE_IN_USE = 'EVSE_IN_USE'
+    EVSE_STATION_NOT_FOUND = 'EVSE_STATION_NOT_FOUND'
+    EVSE_DATES_INVALID = 'EVSE_DATES_INVALID'
 
 
 ORGANIZATION_ALLOWED_SORT_COLUMNS: frozenset[str] = frozenset(
@@ -139,3 +145,20 @@ STATION_ALLOWED_SORT_COLUMNS: frozenset[str] = frozenset(
 )
 STATION_DEFAULT_SORT_BY: str = 'station_code'
 STATION_DEFAULT_SORT_ORDER: SortOrder = 'asc'
+
+EVSE_ALLOWED_SORT_COLUMNS: frozenset[str] = frozenset(
+    {
+        'evse_id',
+        'evse_code',
+        'position_number',
+        'nominal_power_kw',
+        'current_kind',
+        'commissioned_at',
+        'retired_at',
+        'lifecycle_status',
+        'created_at',
+        'updated_at',
+    }
+)
+EVSE_DEFAULT_SORT_BY: str = 'evse_code'
+EVSE_DEFAULT_SORT_ORDER: SortOrder = 'asc'

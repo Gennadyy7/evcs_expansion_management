@@ -63,6 +63,23 @@ CORE_MESSAGES: dict[str, str] = {
     CoreErrorCode.STATION_DATES_INVALID: (
         'Дата вывода из эксплуатации не может быть раньше даты ввода в эксплуатацию'
     ),
+    CoreErrorCode.EVSE_NOT_FOUND: 'Зарядное устройство (EVSE) не найдено',
+    CoreErrorCode.EVSE_CODE_ALREADY_EXISTS: (
+        'Зарядное устройство с указанным кодом уже существует'
+    ),
+    CoreErrorCode.EVSE_STATION_POSITION_ALREADY_EXISTS: (
+        'Зарядное устройство с указанной комбинацией станции и позиции уже существует'
+    ),
+    CoreErrorCode.EVSE_IN_USE: (
+        'Невозможно удалить зарядное устройство (EVSE), '
+        'так как оно используется в испытаниях, '
+        'зарядных сессиях, простоях, авариях, суточных данных '
+        'или внешних идентификаторах интеграции'
+    ),
+    CoreErrorCode.EVSE_STATION_NOT_FOUND: ('Указанная зарядная станция не найдена'),
+    CoreErrorCode.EVSE_DATES_INVALID: (
+        'Дата вывода из эксплуатации не может быть раньше даты ввода в эксплуатацию'
+    ),
 }
 
 

@@ -8,6 +8,7 @@ from app.core.unit_of_work.protocol import UnitOfWorkProtocol
 from app.features.core.repositories.charging_station import (
     ChargingStationRepository,
 )
+from app.features.core.repositories.evse import EvseRepository
 from app.features.core.repositories.organization import OrganizationRepository
 from app.features.core.repositories.program import ProgramRepository
 from app.features.core.repositories.site import SiteRepository
@@ -33,16 +34,19 @@ class SQLAlchemyUnitOfWork(UnitOfWorkProtocol):
     def __init__(self, session_factory: async_sessionmaker[AsyncSession]):
         self._session_factory = session_factory
         self._session: AsyncSession | None = None
+
         self._charger_types: ChargerTypeRepository | None = None
         self._charging_stations: ChargingStationRepository | None = None
         self._connector_types: ConnectorTypeRepository | None = None
         self._cost_categories: CostCategoryRepository | None = None
+        self._evses: EvseRepository | None = None
         self._organizations: OrganizationRepository | None = None
         self._programs: ProgramRepository | None = None
         self._project_stages: ProjectStageRepository | None = None
         self._regions: RegionRepository | None = None
         self._site_types: SiteTypeRepository | None = None
         self._sites: SiteRepository | None = None
+
         self._committed = False
         logger.debug('SQLAlchemyUnitOfWork initialized with session factory')
 
@@ -97,6 +101,18 @@ class SQLAlchemyUnitOfWork(UnitOfWorkProtocol):
                 'Access attributes inside an "async with" block.'
             )
         return self._cost_categories
+
+    @property
+    def evses(self) -> EvseRepository:
+        if self._evses is None:
+            logger.error(
+                'Attempted to access evses repository outside of context manager block'
+            )
+            raise RuntimeError(
+                'UnitOfWork context is not active. '
+                'Access attributes inside an "async with" block.'
+            )
+        return self._evses
 
     @property
     def organizations(self) -> OrganizationRepository:
@@ -183,16 +199,19 @@ class SQLAlchemyUnitOfWork(UnitOfWorkProtocol):
             f'Database session opened successfully. '
             f'Session ID: {hex(id(self._session))}'
         )
+
         self._charger_types = ChargerTypeRepository(self._session)
         self._charging_stations = ChargingStationRepository(self._session)
         self._connector_types = ConnectorTypeRepository(self._session)
         self._cost_categories = CostCategoryRepository(self._session)
+        self._evses = EvseRepository(self._session)
         self._organizations = OrganizationRepository(self._session)
         self._programs = ProgramRepository(self._session)
         self._project_stages = ProjectStageRepository(self._session)
         self._regions = RegionRepository(self._session)
         self._site_types = SiteTypeRepository(self._session)
         self._sites = SiteRepository(self._session)
+
         self._committed = False
         logger.debug('Repositories initialized for UnitOfWork session')
         return self
@@ -205,6 +224,7 @@ class SQLAlchemyUnitOfWork(UnitOfWorkProtocol):
     ) -> None:
         session_id = hex(id(self._session)) if self._session else 'None'
         logger.debug(f'Exiting UnitOfWork context for Session ID: {session_id}')
+
         try:
             if exc_type is not None:
                 logger.warning(

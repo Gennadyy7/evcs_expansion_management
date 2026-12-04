@@ -4,6 +4,7 @@ from typing import Protocol, Self
 from app.features.core.repositories.charging_station import (
     ChargingStationRepository,
 )
+from app.features.core.repositories.evse import EvseRepository
 from app.features.core.repositories.organization import OrganizationRepository
 from app.features.core.repositories.program import ProgramRepository
 from app.features.core.repositories.site import SiteRepository
@@ -33,6 +34,9 @@ class UnitOfWorkProtocol(Protocol):
 
     @property
     def cost_categories(self) -> CostCategoryRepository: ...
+
+    @property
+    def evses(self) -> EvseRepository: ...
 
     @property
     def organizations(self) -> OrganizationRepository: ...
