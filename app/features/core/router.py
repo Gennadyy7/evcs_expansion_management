@@ -53,9 +53,7 @@ _STATIONS_TAG = 'Core: Charging Stations'
 _EVSES_TAG = 'Core: EVSEs'
 
 
-# ──────────────────────────────────────────────
 # Organizations
-# ──────────────────────────────────────────────
 
 
 @router.get(
@@ -174,9 +172,7 @@ async def delete_organization(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-# ──────────────────────────────────────────────
 # Programs
-# ──────────────────────────────────────────────
 
 
 @router.get(
@@ -279,9 +275,7 @@ async def delete_program(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-# ──────────────────────────────────────────────
 # Sites
-# ──────────────────────────────────────────────
 
 
 @router.get(
@@ -409,16 +403,14 @@ async def delete_site(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-# ──────────────────────────────────────────────
 # Charging Stations
-# ──────────────────────────────────────────────
 
 
 @router.get(
     '/charging-stations',
     response_model=PaginatedResponse[ChargingStationResponse],
     tags=[_STATIONS_TAG],
-    summary=('List charging stations with pagination, sorting, search and filtering'),
+    summary='List charging stations with pagination, sorting, search and filtering',
 )
 async def list_stations(
     service: ChargingStationServiceDep,
@@ -446,9 +438,7 @@ async def list_stations(
         Query(
             min_length=1,
             max_length=100,
-            description=(
-                'Search by station code, manufacturer, model or serial number'
-            ),
+            description='Search by station code, manufacturer, model or serial number',
         ),
     ] = None,
     site_id: Annotated[
@@ -531,9 +521,7 @@ async def delete_station(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-# ──────────────────────────────────────────────
 # EVSEs
-# ──────────────────────────────────────────────
 
 
 @router.get(
