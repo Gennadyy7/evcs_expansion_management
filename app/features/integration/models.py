@@ -17,10 +17,9 @@ from sqlalchemy import (
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base, TimestampMixin
-from app.features.core.models import ChargingStation, Connector, Evse, Site
 from app.features.integration.constants import (
     EntityKind,
     InboxEventStatus,
@@ -76,23 +75,6 @@ class SourceSystem(TimestampMixin, Base):
         nullable=False,
         server_default='true',
         comment='Whether ingestion from this system is currently enabled',
-    )
-
-    external_identities: Mapped[list[ExternalIdentity]] = relationship(
-        'ExternalIdentity',
-        back_populates='source_system',
-        lazy='raise',
-    )
-    ingestion_batches: Mapped[list[IngestionBatch]] = relationship(
-        'IngestionBatch',
-        back_populates='source_system',
-        lazy='raise',
-        order_by='IngestionBatch.started_at.desc()',
-    )
-    inbox_events: Mapped[list[InboxEvent]] = relationship(
-        'InboxEvent',
-        back_populates='source_system',
-        lazy='raise',
     )
 
     def __repr__(self) -> str:
@@ -180,19 +162,6 @@ class ExternalIdentity(TimestampMixin, Base):
         server_default=func.now(),
         comment='When the mapping was registered',
     )
-
-    source_system: Mapped[SourceSystem] = relationship(
-        'SourceSystem',
-        back_populates='external_identities',
-        lazy='selectin',
-    )
-    # Mutually exclusive targets: lazy='raise' avoids 3 wasted SELECTs per row.
-    site: Mapped[Site | None] = relationship('Site', lazy='raise')
-    station: Mapped[ChargingStation | None] = relationship(
-        'ChargingStation', lazy='raise'
-    )
-    evse: Mapped[Evse | None] = relationship('Evse', lazy='raise')
-    connector: Mapped[Connector | None] = relationship('Connector', lazy='raise')
 
     def __repr__(self) -> str:
         return (
@@ -299,12 +268,6 @@ class IngestionBatch(TimestampMixin, Base):
         Text,
         nullable=True,
         comment='Opaque incremental-read position, format defined by the connector',
-    )
-
-    source_system: Mapped[SourceSystem] = relationship(
-        'SourceSystem',
-        back_populates='ingestion_batches',
-        lazy='selectin',
     )
 
     def __repr__(self) -> str:
@@ -417,12 +380,6 @@ class InboxEvent(TimestampMixin, Base):
         Text,
         nullable=True,
         comment='Last processing error details (populated on FAILED)',
-    )
-
-    source_system: Mapped[SourceSystem] = relationship(
-        'SourceSystem',
-        back_populates='inbox_events',
-        lazy='selectin',
     )
 
     def __repr__(self) -> str:

@@ -16,12 +16,10 @@ from sqlalchemy import (
     UniqueConstraint,
     Uuid,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base, TimestampMixin
-from app.features.core.models import ChargingStation, Site
 from app.features.finance.constants import RevenueEntryType, RevisionStatus
-from app.features.pm.models import Contract, Project
 from app.features.reference.constants import CostKind
 
 
@@ -73,20 +71,6 @@ class BudgetRevision(TimestampMixin, Base):
         DateTime(timezone=True),
         nullable=True,
         comment='Timestamp when the revision was approved',
-    )
-
-    project: Mapped[Project] = relationship(
-        'Project',
-        back_populates='budget_revisions',
-        lazy='selectin',
-    )
-    capex_budget_lines: Mapped[list[CapexBudget]] = relationship(
-        'CapexBudget',
-        back_populates='budget_revision',
-        lazy='raise',
-        cascade='all',
-        passive_deletes=True,
-        order_by='CapexBudget.period_month',
     )
 
     def __repr__(self) -> str:
@@ -166,12 +150,6 @@ class CapexBudget(TimestampMixin, Base):
         comment='Planned CAPEX amount in BYN',
     )
 
-    budget_revision: Mapped[BudgetRevision] = relationship(
-        'BudgetRevision',
-        back_populates='capex_budget_lines',
-        lazy='selectin',
-    )
-
     def __repr__(self) -> str:
         return (
             f'CapexBudget(revision={self.budget_revision_id}, '
@@ -245,17 +223,6 @@ class CapexCommitment(TimestampMixin, Base):
         Text,
         nullable=True,
         comment='Source line identifier in ERP for idempotency',
-    )
-
-    project: Mapped[Project] = relationship(
-        'Project',
-        back_populates='capex_commitments',
-        lazy='selectin',
-    )
-    contract: Mapped[Contract | None] = relationship(
-        'Contract',
-        back_populates='capex_commitments',
-        lazy='selectin',
     )
 
     def __repr__(self) -> str:
@@ -344,24 +311,6 @@ class CapexActual(TimestampMixin, Base):
         comment='Source line identifier for idempotency',
     )
 
-    project: Mapped[Project] = relationship(
-        'Project',
-        back_populates='capex_actuals',
-        lazy='selectin',
-    )
-    station: Mapped[ChargingStation | None] = relationship(
-        'ChargingStation',
-        back_populates='capex_actuals',
-        lazy='selectin',
-    )
-    allocations: Mapped[list[CapexAllocation]] = relationship(
-        'CapexAllocation',
-        back_populates='capex_actual',
-        lazy='raise',
-        cascade='all',
-        passive_deletes=True,
-    )
-
     def __repr__(self) -> str:
         return (
             f'CapexActual(project={self.project_id}, '
@@ -404,17 +353,6 @@ class CapexAllocation(TimestampMixin, Base):
         Text,
         nullable=False,
         comment='Allocation method description',
-    )
-
-    capex_actual: Mapped[CapexActual] = relationship(
-        'CapexActual',
-        back_populates='allocations',
-        lazy='selectin',
-    )
-    station: Mapped[ChargingStation] = relationship(
-        'ChargingStation',
-        back_populates='capex_allocations',
-        lazy='selectin',
     )
 
     def __repr__(self) -> str:
@@ -469,17 +407,6 @@ class CapexPayment(TimestampMixin, Base):
         Text,
         nullable=True,
         comment='Payment identifier in ERP for idempotency',
-    )
-
-    project: Mapped[Project] = relationship(
-        'Project',
-        back_populates='capex_payments',
-        lazy='selectin',
-    )
-    contract: Mapped[Contract | None] = relationship(
-        'Contract',
-        back_populates='capex_payments',
-        lazy='selectin',
     )
 
     def __repr__(self) -> str:
@@ -548,12 +475,6 @@ class CapexForecastEac(TimestampMixin, Base):
         Numeric(18, 2),
         nullable=False,
         comment='Estimated total cost at completion (already includes actuals)',
-    )
-
-    project: Mapped[Project] = relationship(
-        'Project',
-        back_populates='capex_forecasts',
-        lazy='selectin',
     )
 
     def __repr__(self) -> str:
@@ -640,24 +561,6 @@ class OpexEntry(TimestampMixin, Base):
         comment='Source line identifier for idempotency',
     )
 
-    site: Mapped[Site] = relationship(
-        'Site',
-        back_populates='opex_entries',
-        lazy='selectin',
-    )
-    station: Mapped[ChargingStation | None] = relationship(
-        'ChargingStation',
-        back_populates='opex_entries',
-        lazy='selectin',
-    )
-    allocations: Mapped[list[OpexAllocation]] = relationship(
-        'OpexAllocation',
-        back_populates='opex_entry',
-        lazy='raise',
-        cascade='all',
-        passive_deletes=True,
-    )
-
     def __repr__(self) -> str:
         return (
             f'OpexEntry(site={self.site_id}, '
@@ -700,17 +603,6 @@ class OpexAllocation(TimestampMixin, Base):
         Text,
         nullable=False,
         comment='Allocation method description',
-    )
-
-    opex_entry: Mapped[OpexEntry] = relationship(
-        'OpexEntry',
-        back_populates='allocations',
-        lazy='selectin',
-    )
-    station: Mapped[ChargingStation] = relationship(
-        'ChargingStation',
-        back_populates='opex_allocations',
-        lazy='selectin',
     )
 
     def __repr__(self) -> str:
@@ -786,24 +678,6 @@ class RevenueEntry(TimestampMixin, Base):
         comment=f'Entry type: {", ".join(t.value for t in RevenueEntryType)}',
     )
 
-    site: Mapped[Site] = relationship(
-        'Site',
-        back_populates='revenue_entries',
-        lazy='selectin',
-    )
-    station: Mapped[ChargingStation | None] = relationship(
-        'ChargingStation',
-        back_populates='revenue_entries',
-        lazy='selectin',
-    )
-    allocations: Mapped[list[RevenueAllocation]] = relationship(
-        'RevenueAllocation',
-        back_populates='revenue_entry',
-        lazy='raise',
-        cascade='all',
-        passive_deletes=True,
-    )
-
     def __repr__(self) -> str:
         return (
             f'RevenueEntry(site={self.site_id}, '
@@ -846,17 +720,6 @@ class RevenueAllocation(TimestampMixin, Base):
         Text,
         nullable=False,
         comment='Allocation method description',
-    )
-
-    revenue_entry: Mapped[RevenueEntry] = relationship(
-        'RevenueEntry',
-        back_populates='allocations',
-        lazy='selectin',
-    )
-    station: Mapped[ChargingStation] = relationship(
-        'ChargingStation',
-        back_populates='revenue_allocations',
-        lazy='selectin',
     )
 
     def __repr__(self) -> str:

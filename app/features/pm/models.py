@@ -1,6 +1,5 @@
 from datetime import date, datetime
 from decimal import Decimal
-from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
@@ -18,10 +17,9 @@ from sqlalchemy import (
     Uuid,
     func,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base, TimestampMixin
-from app.features.core.models import ChargingStation, Evse, Organization, Program, Site
 from app.features.pm.constants import (
     ApprovalStatus,
     ContractStatus,
@@ -38,16 +36,6 @@ from app.features.pm.constants import (
     StageExecutionStatus,
     TestOutcome,
 )
-from app.features.reference.models import ChargerType, ProjectStage, Region
-
-if TYPE_CHECKING:
-    from app.features.finance.models import (
-        BudgetRevision,
-        CapexActual,
-        CapexCommitment,
-        CapexForecastEac,
-        CapexPayment,
-    )
 
 
 class Project(TimestampMixin, Base):
@@ -131,104 +119,6 @@ class Project(TimestampMixin, Base):
         comment=f'Project status: {", ".join(s.value for s in ProjectStatus)}',
     )
 
-    site: Mapped[Site] = relationship(
-        'Site',
-        back_populates='projects',
-        lazy='selectin',
-    )
-    stages: Mapped[list[StageExecution]] = relationship(
-        'StageExecution',
-        back_populates='project',
-        lazy='raise',
-        cascade='all',
-        passive_deletes=True,
-        order_by='StageExecution.stage_no',
-    )
-    scopes: Mapped[list[ProjectScope]] = relationship(
-        'ProjectScope',
-        back_populates='project',
-        lazy='raise',
-        cascade='all',
-        passive_deletes=True,
-    )
-    documents: Mapped[list[ProjectDocument]] = relationship(
-        'ProjectDocument',
-        back_populates='project',
-        lazy='raise',
-        cascade='all',
-        passive_deletes=True,
-    )
-    permits: Mapped[list[Permit]] = relationship(
-        'Permit',
-        back_populates='project',
-        lazy='raise',
-        cascade='all',
-        passive_deletes=True,
-    )
-    contracts: Mapped[list[Contract]] = relationship(
-        'Contract',
-        back_populates='project',
-        lazy='raise',
-        cascade='all',
-        passive_deletes=True,
-    )
-    purchase_orders: Mapped[list[PurchaseOrder]] = relationship(
-        'PurchaseOrder',
-        back_populates='project',
-        lazy='raise',
-        cascade='all',
-        passive_deletes=True,
-    )
-    construction_works: Mapped[list[ConstructionWork]] = relationship(
-        'ConstructionWork',
-        back_populates='project',
-        lazy='raise',
-        cascade='all',
-        passive_deletes=True,
-    )
-    commissioning_tests: Mapped[list[CommissioningTest]] = relationship(
-        'CommissioningTest',
-        back_populates='project',
-        lazy='raise',
-        cascade='all',
-        passive_deletes=True,
-    )
-    issues: Mapped[list[Issue]] = relationship(
-        'Issue',
-        back_populates='project',
-        lazy='raise',
-        cascade='all',
-        passive_deletes=True,
-    )
-    budget_revisions: Mapped[list[BudgetRevision]] = relationship(
-        'BudgetRevision',
-        back_populates='project',
-        lazy='raise',
-        cascade='all',
-        passive_deletes=True,
-        order_by='BudgetRevision.revision_no',
-    )
-    capex_commitments: Mapped[list[CapexCommitment]] = relationship(
-        'CapexCommitment',
-        back_populates='project',
-        lazy='raise',
-    )
-    capex_actuals: Mapped[list[CapexActual]] = relationship(
-        'CapexActual',
-        back_populates='project',
-        lazy='raise',
-    )
-    capex_payments: Mapped[list[CapexPayment]] = relationship(
-        'CapexPayment',
-        back_populates='project',
-        lazy='raise',
-    )
-    capex_forecasts: Mapped[list[CapexForecastEac]] = relationship(
-        'CapexForecastEac',
-        back_populates='project',
-        lazy='raise',
-    )
-
     def __repr__(self) -> str:
         return f"Project(code='{self.project_code}', status='{self.status}')"
 
@@ -301,20 +191,6 @@ class NetworkPlan(TimestampMixin, Base):
         DateTime(timezone=True),
         nullable=True,
         comment='Approval timestamp',
-    )
-
-    program: Mapped[Program] = relationship(
-        'Program',
-        back_populates='network_plans',
-        lazy='selectin',
-    )
-    lines: Mapped[list[NetworkPlanLine]] = relationship(
-        'NetworkPlanLine',
-        back_populates='network_plan',
-        lazy='raise',
-        cascade='all',
-        passive_deletes=True,
-        order_by='NetworkPlanLine.period_month',
     )
 
     def __repr__(self) -> str:
@@ -427,20 +303,6 @@ class NetworkPlanLine(TimestampMixin, Base):
         comment='Planned CAPEX in BYN',
     )
 
-    network_plan: Mapped[NetworkPlan] = relationship(
-        'NetworkPlan',
-        back_populates='lines',
-        lazy='selectin',
-    )
-    region: Mapped[Region] = relationship(
-        'Region',
-        lazy='selectin',
-    )
-    charger_type: Mapped[ChargerType] = relationship(
-        'ChargerType',
-        lazy='selectin',
-    )
-
     def __repr__(self) -> str:
         return (
             f'NetworkPlanLine(month={self.period_month}, '
@@ -496,16 +358,6 @@ class ProjectScope(TimestampMixin, Base):
         nullable=False,
         server_default='0',
         comment='Planned power capacity in kW for this type',
-    )
-
-    project: Mapped[Project] = relationship(
-        'Project',
-        back_populates='scopes',
-        lazy='selectin',
-    )
-    charger_type: Mapped[ChargerType] = relationship(
-        'ChargerType',
-        lazy='selectin',
     )
 
     def __repr__(self) -> str:
@@ -619,46 +471,6 @@ class StageExecution(TimestampMixin, Base):
         comment='Comments or notes for this stage',
     )
 
-    project: Mapped[Project] = relationship(
-        'Project',
-        back_populates='stages',
-        lazy='selectin',
-    )
-    stage: Mapped[ProjectStage] = relationship(
-        'ProjectStage',
-        lazy='selectin',
-    )
-    responsible_organization: Mapped[Organization | None] = relationship(
-        'Organization',
-        lazy='selectin',
-    )
-    documents: Mapped[list[ProjectDocument]] = relationship(
-        'ProjectDocument',
-        back_populates='stage_execution',
-        lazy='raise',
-    )
-    issues: Mapped[list[Issue]] = relationship(
-        'Issue',
-        back_populates='stage_execution',
-        lazy='raise',
-    )
-    successor_dependencies: Mapped[list[StageDependency]] = relationship(
-        'StageDependency',
-        foreign_keys='StageDependency.predecessor_stage_id',
-        back_populates='predecessor_stage',
-        lazy='raise',
-        cascade='all',
-        passive_deletes=True,
-    )
-    predecessor_dependencies: Mapped[list[StageDependency]] = relationship(
-        'StageDependency',
-        foreign_keys='StageDependency.successor_stage_id',
-        back_populates='successor_stage',
-        lazy='raise',
-        cascade='all',
-        passive_deletes=True,
-    )
-
     def __repr__(self) -> str:
         return (
             f'StageExecution(project={self.project_id}, '
@@ -732,19 +544,6 @@ class StageDependency(TimestampMixin, Base):
         nullable=False,
         server_default='0',
         comment='Lag in days between predecessor finish and successor start',
-    )
-
-    predecessor_stage: Mapped[StageExecution] = relationship(
-        'StageExecution',
-        foreign_keys='StageDependency.predecessor_stage_id',
-        back_populates='successor_dependencies',
-        lazy='selectin',
-    )
-    successor_stage: Mapped[StageExecution] = relationship(
-        'StageExecution',
-        foreign_keys='StageDependency.successor_stage_id',
-        back_populates='predecessor_dependencies',
-        lazy='selectin',
     )
 
     def __repr__(self) -> str:
@@ -826,27 +625,6 @@ class ProjectDocument(TimestampMixin, Base):
         nullable=False,
         server_default='false',
         comment='Whether this document has been accepted/approved',
-    )
-
-    project: Mapped[Project] = relationship(
-        'Project',
-        back_populates='documents',
-        lazy='selectin',
-    )
-    stage_execution: Mapped[StageExecution | None] = relationship(
-        'StageExecution',
-        back_populates='documents',
-        lazy='selectin',
-    )
-    permits: Mapped[list[Permit]] = relationship(
-        'Permit',
-        back_populates='document',
-        lazy='raise',
-    )
-    commissioning_tests: Mapped[list[CommissioningTest]] = relationship(
-        'CommissioningTest',
-        back_populates='document',
-        lazy='raise',
     )
 
     def __repr__(self) -> str:
@@ -940,21 +718,6 @@ class Permit(TimestampMixin, Base):
         Text,
         nullable=True,
         comment='Reason for delay in obtaining permit',
-    )
-
-    project: Mapped[Project] = relationship(
-        'Project',
-        back_populates='permits',
-        lazy='selectin',
-    )
-    document: Mapped[ProjectDocument | None] = relationship(
-        'ProjectDocument',
-        back_populates='permits',
-        lazy='selectin',
-    )
-    responsible_organization: Mapped[Organization | None] = relationship(
-        'Organization',
-        lazy='selectin',
     )
 
     def __repr__(self) -> str:
@@ -1065,36 +828,6 @@ class Contract(TimestampMixin, Base):
         comment=f'Contract status: {", ".join(s.value for s in ContractStatus)}',
     )
 
-    project: Mapped[Project] = relationship(
-        'Project',
-        back_populates='contracts',
-        lazy='selectin',
-    )
-    vendor: Mapped[Organization | None] = relationship(
-        'Organization',
-        lazy='selectin',
-    )
-    purchase_orders: Mapped[list[PurchaseOrder]] = relationship(
-        'PurchaseOrder',
-        back_populates='contract',
-        lazy='raise',
-    )
-    construction_works: Mapped[list[ConstructionWork]] = relationship(
-        'ConstructionWork',
-        back_populates='contract',
-        lazy='raise',
-    )
-    capex_commitments: Mapped[list[CapexCommitment]] = relationship(
-        'CapexCommitment',
-        back_populates='contract',
-        lazy='raise',
-    )
-    capex_payments: Mapped[list[CapexPayment]] = relationship(
-        'CapexPayment',
-        back_populates='contract',
-        lazy='raise',
-    )
-
     def __repr__(self) -> str:
         return (
             f"Contract(no='{self.contract_no}', "
@@ -1180,24 +913,6 @@ class PurchaseOrder(TimestampMixin, Base):
         comment=f'Purchase order status: {", ".join(s.value for s in PurchaseOrderStatus)}',
     )
 
-    project: Mapped[Project] = relationship(
-        'Project',
-        back_populates='purchase_orders',
-        lazy='selectin',
-    )
-    contract: Mapped[Contract | None] = relationship(
-        'Contract',
-        back_populates='purchase_orders',
-        lazy='selectin',
-    )
-    deliveries: Mapped[list[Delivery]] = relationship(
-        'Delivery',
-        back_populates='purchase_order',
-        lazy='raise',
-        cascade='all',
-        passive_deletes=True,
-    )
-
     def __repr__(self) -> str:
         return f"PurchaseOrder(no='{self.po_number}', status='{self.status}')"
 
@@ -1250,22 +965,6 @@ class Delivery(TimestampMixin, Base):
         ForeignKey('pm.project_document.document_id', ondelete='RESTRICT'),
         nullable=True,
         comment='Reference to the acceptance document',
-    )
-
-    purchase_order: Mapped[PurchaseOrder] = relationship(
-        'PurchaseOrder',
-        back_populates='deliveries',
-        lazy='selectin',
-    )
-    acceptance_document: Mapped[ProjectDocument | None] = relationship(
-        'ProjectDocument',
-        lazy='selectin',
-    )
-    items: Mapped[list[DeliveryItem]] = relationship(
-        'DeliveryItem',
-        back_populates='delivery',
-        lazy='selectin',
-        cascade='all, delete-orphan',
     )
 
     def __repr__(self) -> str:
@@ -1321,17 +1020,6 @@ class DeliveryItem(TimestampMixin, Base):
         ForeignKey('core.charging_station.station_id', ondelete='RESTRICT'),
         nullable=True,
         comment='Reference to the charging station this equipment belongs to',
-    )
-
-    delivery: Mapped[Delivery] = relationship(
-        'Delivery',
-        back_populates='items',
-        lazy='selectin',
-    )
-    station: Mapped[ChargingStation | None] = relationship(
-        'ChargingStation',
-        back_populates='delivery_items',
-        lazy='selectin',
     )
 
     def __repr__(self) -> str:
@@ -1425,17 +1113,6 @@ class ConstructionWork(TimestampMixin, Base):
         comment='Reference to the construction contract',
     )
 
-    project: Mapped[Project] = relationship(
-        'Project',
-        back_populates='construction_works',
-        lazy='selectin',
-    )
-    contract: Mapped[Contract | None] = relationship(
-        'Contract',
-        back_populates='construction_works',
-        lazy='selectin',
-    )
-
     def __repr__(self) -> str:
         return (
             f"ConstructionWork(type='{self.work_type}', "
@@ -1509,22 +1186,6 @@ class CommissioningTest(TimestampMixin, Base):
         Text,
         nullable=True,
         comment='Remarks or comments about the test',
-    )
-
-    project: Mapped[Project] = relationship(
-        'Project',
-        back_populates='commissioning_tests',
-        lazy='selectin',
-    )
-    evse: Mapped[Evse | None] = relationship(
-        'Evse',
-        back_populates='commissioning_tests',
-        lazy='selectin',
-    )
-    document: Mapped[ProjectDocument | None] = relationship(
-        'ProjectDocument',
-        back_populates='commissioning_tests',
-        lazy='selectin',
     )
 
     def __repr__(self) -> str:
@@ -1639,21 +1300,6 @@ class Issue(TimestampMixin, Base):
         Numeric(18, 2),
         nullable=True,
         comment='Estimated additional cost in BYN',
-    )
-
-    project: Mapped[Project] = relationship(
-        'Project',
-        back_populates='issues',
-        lazy='selectin',
-    )
-    stage_execution: Mapped[StageExecution | None] = relationship(
-        'StageExecution',
-        back_populates='issues',
-        lazy='selectin',
-    )
-    owner_organization: Mapped[Organization | None] = relationship(
-        'Organization',
-        lazy='selectin',
     )
 
     def __repr__(self) -> str:

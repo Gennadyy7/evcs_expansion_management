@@ -17,11 +17,9 @@ from sqlalchemy import (
     desc,
     func,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base, TimestampMixin
-from app.features.core.models import ChargingStation, Connector, Evse
-from app.features.integration.models import SourceSystem
 from app.features.ops.constants import ChargingSessionStatus, Severity
 
 
@@ -115,19 +113,6 @@ class ChargingSession(TimestampMixin, Base):
         nullable=False,
         server_default=func.now(),
         comment='When the session was received into the national system',
-    )
-
-    source_system: Mapped[SourceSystem] = relationship(
-        'SourceSystem',
-        lazy='selectin',
-    )
-    evse: Mapped[Evse] = relationship(
-        'Evse',
-        lazy='raise',
-    )
-    connector: Mapped[Connector | None] = relationship(
-        'Connector',
-        lazy='raise',
     )
 
     def __repr__(self) -> str:
@@ -232,11 +217,6 @@ class EvseDaily(TimestampMixin, Base):
         comment='When this daily record was last refreshed',
     )
 
-    evse: Mapped[Evse] = relationship(
-        'Evse',
-        lazy='raise',
-    )
-
     def __repr__(self) -> str:
         return (
             f'EvseDaily(evse_id={self.evse_id}, date={self.service_date}, '
@@ -314,11 +294,6 @@ class Outage(TimestampMixin, Base):
         Text,
         nullable=True,
         comment='External incident identifier from the source system',
-    )
-
-    evse: Mapped[Evse] = relationship(
-        'Evse',
-        lazy='raise',
     )
 
     def __repr__(self) -> str:
@@ -409,19 +384,6 @@ class Alarm(TimestampMixin, Base):
         DateTime(timezone=True),
         nullable=True,
         comment='Alarm clearance timestamp (NULL if still active)',
-    )
-
-    station: Mapped[ChargingStation] = relationship(
-        'ChargingStation',
-        lazy='raise',
-    )
-    evse: Mapped[Evse | None] = relationship(
-        'Evse',
-        lazy='raise',
-    )
-    source_system: Mapped[SourceSystem | None] = relationship(
-        'SourceSystem',
-        lazy='selectin',
     )
 
     def __repr__(self) -> str:

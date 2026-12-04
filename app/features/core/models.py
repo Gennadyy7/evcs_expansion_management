@@ -1,6 +1,5 @@
 from datetime import date, datetime
 from decimal import Decimal
-from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
@@ -18,7 +17,7 @@ from sqlalchemy import (
     Uuid,
     desc,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base, TimestampMixin
 from app.features.core.constants import (
@@ -29,23 +28,6 @@ from app.features.core.constants import (
     SiteStatus,
     StationLifecycleStatus,
 )
-from app.features.reference.models import ChargerType, ConnectorType, Region, SiteType
-
-if TYPE_CHECKING:
-    from app.features.finance.models import (
-        CapexActual,
-        CapexAllocation,
-        OpexAllocation,
-        OpexEntry,
-        RevenueAllocation,
-        RevenueEntry,
-    )
-    from app.features.pm.models import (
-        CommissioningTest,
-        DeliveryItem,
-        NetworkPlan,
-        Project,
-    )
 
 
 class Organization(TimestampMixin, Base):
@@ -76,18 +58,6 @@ class Organization(TimestampMixin, Base):
         nullable=False,
         server_default=OrganizationKind.OTHER,
         comment=f'Organization type: {", ".join(k.value for k in OrganizationKind)}',
-    )
-
-    owned_sites: Mapped[list[Site]] = relationship(
-        'Site',
-        back_populates='land_owner',
-        foreign_keys='Site.land_owner_id',
-        lazy='raise',
-    )
-    utility_connections: Mapped[list[GridConnection]] = relationship(
-        'GridConnection',
-        back_populates='utility',
-        lazy='raise',
     )
 
     def __repr__(self) -> str:
@@ -135,17 +105,6 @@ class Program(TimestampMixin, Base):
         Numeric(18, 2),
         nullable=True,
         comment='Total approved budget in BYN',
-    )
-
-    sites: Mapped[list[Site]] = relationship(
-        'Site',
-        back_populates='program',
-        lazy='raise',
-    )
-    network_plans: Mapped[list[NetworkPlan]] = relationship(
-        'NetworkPlan',
-        back_populates='program',
-        lazy='raise',
     )
 
     def __repr__(self) -> str:
@@ -254,63 +213,6 @@ class Site(TimestampMixin, Base):
         comment=f'Site lifecycle status: {", ".join(s.value for s in SiteStatus)}',
     )
 
-    program: Mapped[Program | None] = relationship(
-        'Program',
-        back_populates='sites',
-        lazy='selectin',
-    )
-    region: Mapped[Region | None] = relationship(
-        'Region',
-        lazy='selectin',
-    )
-    site_type: Mapped[SiteType | None] = relationship(
-        'SiteType',
-        lazy='selectin',
-    )
-    land_owner: Mapped[Organization | None] = relationship(
-        'Organization',
-        back_populates='owned_sites',
-        foreign_keys='Site.land_owner_id',
-        lazy='selectin',
-    )
-    charging_stations: Mapped[list[ChargingStation]] = relationship(
-        'ChargingStation',
-        back_populates='site',
-        lazy='raise',
-        cascade='all',
-        passive_deletes=True,
-    )
-    grid_connections: Mapped[list[GridConnection]] = relationship(
-        'GridConnection',
-        back_populates='site',
-        lazy='raise',
-        cascade='all',
-        passive_deletes=True,
-    )
-    capacity_history: Mapped[list[SiteCapacityHistory]] = relationship(
-        'SiteCapacityHistory',
-        back_populates='site',
-        lazy='raise',
-        cascade='all',
-        passive_deletes=True,
-        order_by='SiteCapacityHistory.valid_from.desc()',
-    )
-    projects: Mapped[list[Project]] = relationship(
-        'Project',
-        back_populates='site',
-        lazy='raise',
-    )
-    opex_entries: Mapped[list[OpexEntry]] = relationship(
-        'OpexEntry',
-        back_populates='site',
-        lazy='raise',
-    )
-    revenue_entries: Mapped[list[RevenueEntry]] = relationship(
-        'RevenueEntry',
-        back_populates='site',
-        lazy='raise',
-    )
-
     def __repr__(self) -> str:
         return f"Site(code='{self.site_code}', name='{self.name_ru}', status='{self.site_status}')"
 
@@ -400,17 +302,6 @@ class GridConnection(TimestampMixin, Base):
         nullable=False,
         server_default=GridConnectionStatus.REQUESTED,
         comment=f'Grid connection status: {", ".join(s.value for s in GridConnectionStatus)}',
-    )
-
-    site: Mapped[Site] = relationship(
-        'Site',
-        back_populates='grid_connections',
-        lazy='selectin',
-    )
-    utility: Mapped[Organization | None] = relationship(
-        'Organization',
-        back_populates='utility_connections',
-        lazy='selectin',
     )
 
     def __repr__(self) -> str:
@@ -518,58 +409,6 @@ class ChargingStation(TimestampMixin, Base):
         comment=f'Station lifecycle status: {", ".join(s.value for s in StationLifecycleStatus)}',
     )
 
-    site: Mapped[Site] = relationship(
-        'Site',
-        back_populates='charging_stations',
-        lazy='selectin',
-    )
-    charger_type: Mapped[ChargerType] = relationship(
-        'ChargerType',
-        lazy='selectin',
-    )
-    evses: Mapped[list[Evse]] = relationship(
-        'Evse',
-        back_populates='charging_station',
-        lazy='selectin',
-        cascade='all, delete-orphan',
-        order_by='Evse.position_number',
-    )
-    delivery_items: Mapped[list[DeliveryItem]] = relationship(
-        'DeliveryItem',
-        back_populates='station',
-        lazy='raise',
-    )
-    capex_actuals: Mapped[list[CapexActual]] = relationship(
-        'CapexActual',
-        back_populates='station',
-        lazy='raise',
-    )
-    opex_entries: Mapped[list[OpexEntry]] = relationship(
-        'OpexEntry',
-        back_populates='station',
-        lazy='raise',
-    )
-    revenue_entries: Mapped[list[RevenueEntry]] = relationship(
-        'RevenueEntry',
-        back_populates='station',
-        lazy='raise',
-    )
-    capex_allocations: Mapped[list[CapexAllocation]] = relationship(
-        'CapexAllocation',
-        back_populates='station',
-        lazy='raise',
-    )
-    opex_allocations: Mapped[list[OpexAllocation]] = relationship(
-        'OpexAllocation',
-        back_populates='station',
-        lazy='raise',
-    )
-    revenue_allocations: Mapped[list[RevenueAllocation]] = relationship(
-        'RevenueAllocation',
-        back_populates='station',
-        lazy='raise',
-    )
-
     def __repr__(self) -> str:
         return f"ChargingStation(code='{self.station_code}', type='{self.charger_type_id}')"
 
@@ -662,24 +501,6 @@ class Evse(TimestampMixin, Base):
         comment=f'EVSE lifecycle status: {", ".join(s.value for s in EvseLifecycleStatus)}',
     )
 
-    charging_station: Mapped[ChargingStation] = relationship(
-        'ChargingStation',
-        back_populates='evses',
-        lazy='selectin',
-    )
-    connectors: Mapped[list[Connector]] = relationship(
-        'Connector',
-        back_populates='evse',
-        lazy='selectin',
-        cascade='all, delete-orphan',
-        order_by='Connector.connector_no',
-    )
-    commissioning_tests: Mapped[list[CommissioningTest]] = relationship(
-        'CommissioningTest',
-        back_populates='evse',
-        lazy='raise',
-    )
-
     def __repr__(self) -> str:
         return f"Evse(code='{self.evse_code}', position={self.position_number})"
 
@@ -734,16 +555,6 @@ class Connector(TimestampMixin, Base):
         Numeric(12, 3),
         nullable=True,
         comment='Rated power capacity in kW',
-    )
-
-    evse: Mapped[Evse] = relationship(
-        'Evse',
-        back_populates='connectors',
-        lazy='raise',
-    )
-    connector_type: Mapped[ConnectorType] = relationship(
-        'ConnectorType',
-        lazy='selectin',
     )
 
     def __repr__(self) -> str:
@@ -823,12 +634,6 @@ class SiteCapacityHistory(TimestampMixin, Base):
         Text,
         nullable=True,
         comment='Reason for the capacity change',
-    )
-
-    site: Mapped[Site] = relationship(
-        'Site',
-        back_populates='capacity_history',
-        lazy='selectin',
     )
 
     def __repr__(self) -> str:
