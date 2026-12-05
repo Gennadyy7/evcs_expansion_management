@@ -85,7 +85,7 @@ class EvseService:
             payload.station_id, payload.position_number
         )
         if existing is not None:
-            self._raise_station_position_exists(
+            self._raise_station_position_already_exists(
                 payload.station_id, payload.position_number
             )
 
@@ -145,7 +145,9 @@ class EvseService:
                 new_station_id, new_position
             )
             if existing is not None and existing.evse_id != evse_id:
-                self._raise_station_position_exists(new_station_id, new_position)
+                self._raise_station_position_already_exists(
+                    new_station_id, new_position
+                )
 
         await self._validate_references(
             station_id=update_data.get('station_id'),
@@ -253,7 +255,7 @@ class EvseService:
             },
         )
 
-    def _raise_station_position_exists(
+    def _raise_station_position_already_exists(
         self, station_id: UUID, position_number: int
     ) -> NoReturn:
         raise HTTPException(

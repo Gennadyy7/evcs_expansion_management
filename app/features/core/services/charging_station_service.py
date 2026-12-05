@@ -100,7 +100,9 @@ class ChargingStationService:
                 manufacturer, serial_number
             )
             if existing is not None:
-                self._raise_manufacturer_serial_exists(manufacturer, serial_number)
+                self._raise_manufacturer_serial_already_exists(
+                    manufacturer, serial_number
+                )
 
         await self._validate_references(
             site_id=payload.site_id,
@@ -184,7 +186,9 @@ class ChargingStationService:
                 new_manufacturer, new_serial
             )
             if existing is not None and existing.station_id != station_id:
-                self._raise_manufacturer_serial_exists(new_manufacturer, new_serial)
+                self._raise_manufacturer_serial_already_exists(
+                    new_manufacturer, new_serial
+                )
 
         await self._validate_references(
             site_id=update_data.get('site_id'),
@@ -339,7 +343,7 @@ class ChargingStationService:
             },
         )
 
-    def _raise_manufacturer_serial_exists(
+    def _raise_manufacturer_serial_already_exists(
         self, manufacturer: str, serial_number: str
     ) -> NoReturn:
         raise HTTPException(
