@@ -1,6 +1,6 @@
 from datetime import date, datetime
 from decimal import Decimal
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import (
     CheckConstraint,
@@ -18,7 +18,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.database import Base, TimestampMixin
+from app.core.database import Base, TimestampMixin, uuid_pk
 from app.features.finance.constants import RevenueEntryType, RevisionStatus
 from app.features.reference.constants import CostKind
 
@@ -44,11 +44,8 @@ class BudgetRevision(TimestampMixin, Base):
         {'schema': 'finance'},
     )
 
-    budget_revision_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique budget revision identifier',
+    budget_revision_id: Mapped[UUID] = uuid_pk(
+        'Unique budget revision identifier',
     )
     project_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -116,11 +113,8 @@ class CapexBudget(TimestampMixin, Base):
         {'schema': 'finance'},
     )
 
-    capex_budget_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique CAPEX budget line identifier',
+    capex_budget_id: Mapped[UUID] = uuid_pk(
+        'Unique CAPEX budget line identifier',
     )
     budget_revision_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -180,11 +174,8 @@ class CapexCommitment(TimestampMixin, Base):
         {'schema': 'finance'},
     )
 
-    commitment_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique CAPEX commitment identifier',
+    commitment_id: Mapped[UUID] = uuid_pk(
+        'Unique CAPEX commitment identifier',
     )
     project_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -255,11 +246,8 @@ class CapexActual(TimestampMixin, Base):
         {'schema': 'finance'},
     )
 
-    capex_actual_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique CAPEX actual fact identifier',
+    capex_actual_id: Mapped[UUID] = uuid_pk(
+        'Unique CAPEX actual fact identifier',
     )
     project_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -375,11 +363,8 @@ class CapexPayment(TimestampMixin, Base):
         {'schema': 'finance'},
     )
 
-    capex_payment_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique CAPEX payment identifier',
+    capex_payment_id: Mapped[UUID] = uuid_pk(
+        'Unique CAPEX payment identifier',
     )
     project_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -443,11 +428,8 @@ class CapexForecastEac(TimestampMixin, Base):
         {'schema': 'finance'},
     )
 
-    eac_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique EAC forecast identifier',
+    eac_id: Mapped[UUID] = uuid_pk(
+        'Unique EAC forecast identifier',
     )
     project_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -510,11 +492,8 @@ class OpexEntry(TimestampMixin, Base):
         {'schema': 'finance'},
     )
 
-    opex_entry_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique OPEX entry identifier',
+    opex_entry_id: Mapped[UUID] = uuid_pk(
+        'Unique OPEX entry identifier',
     )
     site_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -632,11 +611,8 @@ class RevenueEntry(TimestampMixin, Base):
         {'schema': 'finance'},
     )
 
-    revenue_entry_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique revenue entry identifier',
+    revenue_entry_id: Mapped[UUID] = uuid_pk(
+        'Unique revenue entry identifier',
     )
     site_id: Mapped[UUID] = mapped_column(
         Uuid,

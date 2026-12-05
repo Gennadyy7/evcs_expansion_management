@@ -1,6 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import (
     BigInteger,
@@ -19,7 +19,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.database import Base, TimestampMixin
+from app.core.database import Base, TimestampMixin, uuid_pk
 from app.features.integration.constants import (
     EntityKind,
     InboxEventStatus,
@@ -49,11 +49,8 @@ class SourceSystem(TimestampMixin, Base):
         {'schema': 'integration'},
     )
 
-    source_system_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique source system identifier',
+    source_system_id: Mapped[UUID] = uuid_pk(
+        'Unique source system identifier',
     )
     code: Mapped[str] = mapped_column(
         Text,
@@ -102,11 +99,8 @@ class ExternalIdentity(TimestampMixin, Base):
         {'schema': 'integration'},
     )
 
-    mapping_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique identity mapping identifier',
+    mapping_id: Mapped[UUID] = uuid_pk(
+        'Unique identity mapping identifier',
     )
     source_system_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -220,11 +214,8 @@ class IngestionBatch(TimestampMixin, Base):
         {'schema': 'integration'},
     )
 
-    batch_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique ingestion batch identifier',
+    batch_id: Mapped[UUID] = uuid_pk(
+        'Unique ingestion batch identifier',
     )
     source_system_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -326,11 +317,8 @@ class InboxEvent(TimestampMixin, Base):
         {'schema': 'integration'},
     )
 
-    inbox_event_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique inbox event identifier',
+    inbox_event_id: Mapped[UUID] = uuid_pk(
+        'Unique inbox event identifier',
     )
     source_system_id: Mapped[UUID] = mapped_column(
         Uuid,

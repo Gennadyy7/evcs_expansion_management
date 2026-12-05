@@ -1,15 +1,17 @@
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from datetime import datetime
+from typing import ClassVar
+from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, MetaData, func
+from sqlalchemy import DateTime, FetchedValue, MetaData, Uuid, func
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
     async_sessionmaker,
     create_async_engine,
 )
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, MappedColumn, mapped_column
 
 from app.core.config import settings
 from app.core.logging import get_logger
@@ -30,7 +32,7 @@ class Base(DeclarativeBase):
 
 
 class TimestampMixin:
-    __abstract__ = True
+    __mapper_args__: ClassVar[dict[str, bool]] = {'eager_defaults': True}
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
@@ -39,9 +41,20 @@ class TimestampMixin:
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        server_default=func.now(),
         onupdate=func.now(),
+        server_default=func.now(),
+        server_onupdate=FetchedValue(),
         nullable=False,
+    )
+
+
+def uuid_pk(comment: str) -> MappedColumn[UUID]:
+    return mapped_column(
+        Uuid,
+        primary_key=True,
+        default=uuid4,
+        server_default=func.gen_random_uuid(),
+        comment=comment,
     )
 
 

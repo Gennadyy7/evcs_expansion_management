@@ -1,6 +1,6 @@
 from datetime import date, datetime
 from decimal import Decimal
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import (
     CheckConstraint,
@@ -19,7 +19,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.database import Base, TimestampMixin
+from app.core.database import Base, TimestampMixin, uuid_pk
 from app.features.ops.constants import ChargingSessionStatus, Severity
 
 
@@ -48,11 +48,8 @@ class ChargingSession(TimestampMixin, Base):
         {'schema': 'ops'},
     )
 
-    session_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique charging session identifier',
+    session_id: Mapped[UUID] = uuid_pk(
+        'Unique charging session identifier',
     )
     source_system_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -258,11 +255,8 @@ class Outage(TimestampMixin, Base):
         {'schema': 'ops'},
     )
 
-    outage_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique outage identifier',
+    outage_id: Mapped[UUID] = uuid_pk(
+        'Unique outage identifier',
     )
     evse_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -333,11 +327,8 @@ class Alarm(TimestampMixin, Base):
         {'schema': 'ops'},
     )
 
-    alarm_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique alarm identifier',
+    alarm_id: Mapped[UUID] = uuid_pk(
+        'Unique alarm identifier',
     )
     station_id: Mapped[UUID] = mapped_column(
         Uuid,

@@ -1,6 +1,6 @@
 from datetime import date, datetime
 from decimal import Decimal
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import (
     BigInteger,
@@ -19,7 +19,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.database import Base, TimestampMixin
+from app.core.database import Base, TimestampMixin, uuid_pk
 from app.features.pm.constants import (
     ApprovalStatus,
     ContractStatus,
@@ -59,11 +59,8 @@ class Project(TimestampMixin, Base):
         {'schema': 'pm'},
     )
 
-    project_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique project identifier',
+    project_id: Mapped[UUID] = uuid_pk(
+        'Unique project identifier',
     )
     site_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -158,11 +155,8 @@ class NetworkPlan(TimestampMixin, Base):
         {'schema': 'pm'},
     )
 
-    network_plan_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique network plan identifier',
+    network_plan_id: Mapped[UUID] = uuid_pk(
+        'Unique network plan identifier',
     )
     program_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -243,11 +237,8 @@ class NetworkPlanLine(TimestampMixin, Base):
         {'schema': 'pm'},
     )
 
-    network_plan_line_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique network plan line identifier',
+    network_plan_line_id: Mapped[UUID] = uuid_pk(
+        'Unique network plan line identifier',
     )
     network_plan_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -400,11 +391,8 @@ class StageExecution(TimestampMixin, Base):
         {'schema': 'pm'},
     )
 
-    stage_execution_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique stage execution identifier',
+    stage_execution_id: Mapped[UUID] = uuid_pk(
+        'Unique stage execution identifier',
     )
     project_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -567,11 +555,8 @@ class ProjectDocument(TimestampMixin, Base):
         {'schema': 'pm'},
     )
 
-    document_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique document identifier',
+    document_id: Mapped[UUID] = uuid_pk(
+        'Unique document identifier',
     )
     project_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -654,11 +639,8 @@ class Permit(TimestampMixin, Base):
         {'schema': 'pm'},
     )
 
-    permit_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique permit identifier',
+    permit_id: Mapped[UUID] = uuid_pk(
+        'Unique permit identifier',
     )
     project_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -768,11 +750,8 @@ class Contract(TimestampMixin, Base):
         {'schema': 'pm'},
     )
 
-    contract_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique contract identifier',
+    contract_id: Mapped[UUID] = uuid_pk(
+        'Unique contract identifier',
     )
     project_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -863,11 +842,8 @@ class PurchaseOrder(TimestampMixin, Base):
         {'schema': 'pm'},
     )
 
-    po_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique purchase order identifier',
+    po_id: Mapped[UUID] = uuid_pk(
+        'Unique purchase order identifier',
     )
     project_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -932,11 +908,8 @@ class Delivery(TimestampMixin, Base):
         {'schema': 'pm'},
     )
 
-    delivery_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique delivery identifier',
+    delivery_id: Mapped[UUID] = uuid_pk(
+        'Unique delivery identifier',
     )
     po_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -987,11 +960,8 @@ class DeliveryItem(TimestampMixin, Base):
         {'schema': 'pm'},
     )
 
-    delivery_item_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique delivery item identifier',
+    delivery_item_id: Mapped[UUID] = uuid_pk(
+        'Unique delivery item identifier',
     )
     delivery_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -1053,11 +1023,8 @@ class ConstructionWork(TimestampMixin, Base):
         {'schema': 'pm'},
     )
 
-    work_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique construction work identifier',
+    work_id: Mapped[UUID] = uuid_pk(
+        'Unique construction work identifier',
     )
     project_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -1142,11 +1109,8 @@ class CommissioningTest(TimestampMixin, Base):
         {'schema': 'pm'},
     )
 
-    test_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique test identifier',
+    test_id: Mapped[UUID] = uuid_pk(
+        'Unique test identifier',
     )
     project_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -1230,11 +1194,8 @@ class Issue(TimestampMixin, Base):
         {'schema': 'pm'},
     )
 
-    issue_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique issue identifier',
+    issue_id: Mapped[UUID] = uuid_pk(
+        'Unique issue identifier',
     )
     project_id: Mapped[UUID] = mapped_column(
         Uuid,

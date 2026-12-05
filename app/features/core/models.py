@@ -1,6 +1,6 @@
 from datetime import date, datetime
 from decimal import Decimal
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import (
     BigInteger,
@@ -19,7 +19,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.database import Base, TimestampMixin
+from app.core.database import Base, TimestampMixin, uuid_pk
 from app.features.core.constants import (
     CurrentKind,
     EvseLifecycleStatus,
@@ -37,11 +37,8 @@ class Organization(TimestampMixin, Base):
         {'schema': 'core'},
     )
 
-    organization_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique organization identifier',
+    organization_id: Mapped[UUID] = uuid_pk(
+        'Unique organization identifier',
     )
     legal_name: Mapped[str] = mapped_column(
         Text,
@@ -74,11 +71,8 @@ class Program(TimestampMixin, Base):
         {'schema': 'core'},
     )
 
-    program_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique program identifier',
+    program_id: Mapped[UUID] = uuid_pk(
+        'Unique program identifier',
     )
     program_code: Mapped[str] = mapped_column(
         Text,
@@ -136,11 +130,8 @@ class Site(TimestampMixin, Base):
         {'schema': 'core'},
     )
 
-    site_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique site identifier',
+    site_id: Mapped[UUID] = uuid_pk(
+        'Unique site identifier',
     )
     site_code: Mapped[str] = mapped_column(
         Text,
@@ -244,11 +235,8 @@ class GridConnection(TimestampMixin, Base):
         {'schema': 'core'},
     )
 
-    grid_connection_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique grid connection identifier',
+    grid_connection_id: Mapped[UUID] = uuid_pk(
+        'Unique grid connection identifier',
     )
     site_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -339,11 +327,8 @@ class ChargingStation(TimestampMixin, Base):
         {'schema': 'core'},
     )
 
-    station_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique charging station identifier',
+    station_id: Mapped[UUID] = uuid_pk(
+        'Unique charging station identifier',
     )
     site_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -452,11 +437,8 @@ class Evse(TimestampMixin, Base):
         {'schema': 'core'},
     )
 
-    evse_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique EVSE identifier',
+    evse_id: Mapped[UUID] = uuid_pk(
+        'Unique EVSE identifier',
     )
     station_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -528,11 +510,8 @@ class Connector(TimestampMixin, Base):
         {'schema': 'core'},
     )
 
-    connector_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique connector identifier',
+    connector_id: Mapped[UUID] = uuid_pk(
+        'Unique connector identifier',
     )
     evse_id: Mapped[UUID] = mapped_column(
         Uuid,
@@ -588,11 +567,8 @@ class SiteCapacityHistory(TimestampMixin, Base):
         {'schema': 'core'},
     )
 
-    site_capacity_id: Mapped[UUID] = mapped_column(
-        Uuid,
-        primary_key=True,
-        default=uuid4,
-        comment='Unique capacity history record identifier',
+    site_capacity_id: Mapped[UUID] = uuid_pk(
+        'Unique capacity history record identifier',
     )
     site_id: Mapped[UUID] = mapped_column(
         Uuid,
