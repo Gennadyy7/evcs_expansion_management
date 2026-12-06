@@ -2,8 +2,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.core.schemas.base import TimestampedResponse
 from app.features.core.constants import OrganizationKind
-from app.features.reference.schemas.base import TimestampedResponse
 
 
 class OrganizationBase(BaseModel):

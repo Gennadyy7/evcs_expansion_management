@@ -2,7 +2,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.features.reference.schemas.base import TimestampedResponse
+from app.core.schemas.base import TimestampedResponse
 
 # Matches DB CHECK constraint
 ChargerTypeCode = Literal['AC', 'HYBRID', 'DC', 'OTHER']

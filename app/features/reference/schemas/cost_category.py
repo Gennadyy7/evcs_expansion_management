@@ -1,7 +1,7 @@
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.core.schemas.base import TimestampedResponse
 from app.features.reference.constants import CostKind
-from app.features.reference.schemas.base import TimestampedResponse
 
 _CODE_PATTERN = r'^[A-Z0-9_]+$'
 

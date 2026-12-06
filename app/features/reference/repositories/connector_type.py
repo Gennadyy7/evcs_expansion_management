@@ -7,9 +7,9 @@ from sqlalchemy.orm import InstrumentedAttribute
 from app.core.logging import get_logger
 from app.core.query_params import SortParams
 from app.core.repositories.sqlalchemy import SQLAlchemyRepository
+from app.core.repositories.utils import escape_like_pattern
 from app.features.core.models import Connector
 from app.features.reference.models import ConnectorType
-from app.features.reference.repositories.utils import escape_like_pattern
 
 logger = get_logger(__name__)
 
