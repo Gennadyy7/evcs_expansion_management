@@ -104,6 +104,7 @@ class ChargingStationRepository(SQLAlchemyRepository[ChargingStation, UUID]):
         )
 
         direct_checks = [
+            select(exists().where(Evse.station_id == station_id)),
             select(exists().where(DeliveryItem.station_id == station_id)),
             select(exists().where(CapexActual.station_id == station_id)),
             select(exists().where(OpexEntry.station_id == station_id)),

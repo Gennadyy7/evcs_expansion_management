@@ -79,6 +79,7 @@ class EvseRepository(SQLAlchemyRepository[Evse, UUID]):
             f'[{self._model.__name__}] Checking linked entities for evse_id={evse_id}'
         )
         direct_checks = [
+            select(exists().where(Connector.evse_id == evse_id)),
             select(exists().where(CommissioningTest.evse_id == evse_id)),
             select(exists().where(ChargingSession.evse_id == evse_id)),
             select(exists().where(Outage.evse_id == evse_id)),
