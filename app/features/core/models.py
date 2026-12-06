@@ -34,6 +34,10 @@ class Organization(TimestampMixin, Base):
     __tablename__ = 'organization'
     __table_args__ = (
         UniqueConstraint('registration_code', name='uq_organization_registration_code'),
+        CheckConstraint(
+            f'organization_kind IN ({",".join(repr(k.value) for k in OrganizationKind)})',
+            name='kind_valid',
+        ),
         {'schema': 'core'},
     )
 
@@ -67,6 +71,10 @@ class Program(TimestampMixin, Base):
         CheckConstraint(
             'period_end IS NULL OR period_start IS NULL OR period_end >= period_start',
             name='period_valid',
+        ),
+        CheckConstraint(
+            'approved_budget_byn IS NULL OR approved_budget_byn >= 0',
+            name='approved_budget_non_negative',
         ),
         {'schema': 'core'},
     )
@@ -231,6 +239,10 @@ class GridConnection(TimestampMixin, Base):
             'approved_power_kw >= 0',
             name='approved_power_valid',
         ),
+        CheckConstraint(
+            f'status IN ({",".join(repr(s.value) for s in GridConnectionStatus)})',
+            name='status_valid',
+        ),
         Index('ix_grid_site', 'site_id'),
         {'schema': 'core'},
     )
@@ -322,6 +334,10 @@ class ChargingStation(TimestampMixin, Base):
         CheckConstraint(
             'retired_at IS NULL OR commissioned_at IS NULL OR retired_at >= commissioned_at',
             name='retired_after_commissioned',
+        ),
+        CheckConstraint(
+            f'lifecycle_status IN ({",".join(repr(s.value) for s in StationLifecycleStatus)})',
+            name='lifecycle_status_valid',
         ),
         Index('ix_station_site_type', 'site_id', 'charger_type_id'),
         {'schema': 'core'},
@@ -432,6 +448,10 @@ class Evse(TimestampMixin, Base):
         CheckConstraint(
             'retired_at IS NULL OR commissioned_at IS NULL OR retired_at >= commissioned_at',
             name='retired_after_commissioned',
+        ),
+        CheckConstraint(
+            f'lifecycle_status IN ({",".join(repr(s.value) for s in EvseLifecycleStatus)})',
+            name='lifecycle_status_valid',
         ),
         Index('ix_evse_station', 'station_id'),
         {'schema': 'core'},
