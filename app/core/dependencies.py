@@ -4,8 +4,8 @@ from typing import Annotated
 from fastapi import Depends
 
 from app.core.database import db_manager
-from app.core.unit_of_work.protocol import UnitOfWorkProtocol
-from app.core.unit_of_work.sqlalchemy import SQLAlchemyUnitOfWork
+from app.unit_of_work.protocol import UnitOfWorkProtocol
+from app.unit_of_work.sqlalchemy import SQLAlchemyUnitOfWork
 
 
 def get_unit_of_work_factory(

@@ -9,7 +9,6 @@ from app.core.pagination import (
     build_pagination_params,
 )
 from app.core.query_params import resolve_sort_params
-from app.core.unit_of_work.protocol import UnitOfWorkProtocol
 from app.features.reference.constants import (
     COST_CATEGORY_ALLOWED_SORT_COLUMNS,
     COST_CATEGORY_DEFAULT_SORT_BY,
@@ -24,6 +23,7 @@ from app.features.reference.schemas.cost_category import (
     CostCategoryResponse,
     CostCategoryUpdate,
 )
+from app.unit_of_work.protocol import UnitOfWorkProtocol
 
 logger = get_logger(__name__)
 

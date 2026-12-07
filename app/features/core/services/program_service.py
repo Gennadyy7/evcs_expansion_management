@@ -10,7 +10,6 @@ from app.core.pagination import (
     build_pagination_params,
 )
 from app.core.query_params import resolve_sort_params
-from app.core.unit_of_work.protocol import UnitOfWorkProtocol
 from app.features.core.constants import (
     PROGRAM_ALLOWED_SORT_COLUMNS,
     PROGRAM_DEFAULT_SORT_BY,
@@ -24,6 +23,7 @@ from app.features.core.schemas.program import (
     ProgramResponse,
     ProgramUpdate,
 )
+from app.unit_of_work.protocol import UnitOfWorkProtocol
 
 logger = get_logger(__name__)
 

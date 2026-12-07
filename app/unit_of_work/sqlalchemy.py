@@ -4,7 +4,6 @@ from typing import Self
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.logging import get_logger
-from app.core.unit_of_work.protocol import UnitOfWorkProtocol
 from app.features.core.repositories.charging_station import (
     ChargingStationRepository,
 )
@@ -26,6 +25,7 @@ from app.features.reference.repositories.project_stage import (
 )
 from app.features.reference.repositories.region import RegionRepository
 from app.features.reference.repositories.site_type import SiteTypeRepository
+from app.unit_of_work.protocol import UnitOfWorkProtocol
 
 logger = get_logger(__name__)
 

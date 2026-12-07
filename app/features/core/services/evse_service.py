@@ -11,7 +11,6 @@ from app.core.pagination import (
     build_pagination_params,
 )
 from app.core.query_params import resolve_sort_params
-from app.core.unit_of_work.protocol import UnitOfWorkProtocol
 from app.features.core.constants import (
     EVSE_ALLOWED_SORT_COLUMNS,
     EVSE_DEFAULT_SORT_BY,
@@ -27,6 +26,7 @@ from app.features.core.schemas.evse import (
     EvseResponse,
     EvseUpdate,
 )
+from app.unit_of_work.protocol import UnitOfWorkProtocol
 
 logger = get_logger(__name__)
 
