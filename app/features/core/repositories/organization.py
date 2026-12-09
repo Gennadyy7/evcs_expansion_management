@@ -8,21 +8,19 @@ from sqlalchemy.orm import InstrumentedAttribute
 from app.core.logging import get_logger
 from app.core.query_params import SortParams
 from app.core.repositories.sqlalchemy import SQLAlchemyRepository
-from app.core.repositories.utils import escape_like_pattern
-from app.features.core.constants import OrganizationKind
+from app.core.repositories.utils import build_sort_column_mapping, escape_like_pattern
+from app.features.core.constants import (
+    ORGANIZATION_ALLOWED_SORT_COLUMNS,
+    OrganizationKind,
+)
 from app.features.core.models import GridConnection, Organization, Site
 from app.features.pm.models import Contract, Issue, Permit, StageExecution
 
 logger = get_logger(__name__)
 
-_ORGANIZATION_SORT_COLUMNS: dict[str, InstrumentedAttribute[object]] = {
-    'organization_id': Organization.organization_id,
-    'legal_name': Organization.legal_name,
-    'registration_code': Organization.registration_code,
-    'organization_kind': Organization.organization_kind,
-    'created_at': Organization.created_at,
-    'updated_at': Organization.updated_at,
-}
+_ORGANIZATION_SORT_COLUMNS: dict[str, InstrumentedAttribute[object]] = (
+    build_sort_column_mapping(Organization, ORGANIZATION_ALLOWED_SORT_COLUMNS)
+)
 
 
 class OrganizationRepository(SQLAlchemyRepository[Organization, UUID]):

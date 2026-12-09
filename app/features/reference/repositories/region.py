@@ -15,20 +15,17 @@ from sqlalchemy.orm import InstrumentedAttribute
 from app.core.logging import get_logger
 from app.core.query_params import SortParams
 from app.core.repositories.sqlalchemy import SQLAlchemyRepository
-from app.core.repositories.utils import escape_like_pattern
+from app.core.repositories.utils import build_sort_column_mapping, escape_like_pattern
 from app.features.core.models import Site
 from app.features.pm.models import NetworkPlanLine
+from app.features.reference.constants import REGION_ALLOWED_SORT_COLUMNS
 from app.features.reference.models import Region
 
 logger = get_logger(__name__)
 
-_REGION_SORT_COLUMNS: dict[str, InstrumentedAttribute[object]] = {
-    'region_id': Region.region_id,
-    'code': Region.code,
-    'name_ru': Region.name_ru,
-    'created_at': Region.created_at,
-    'updated_at': Region.updated_at,
-}
+_REGION_SORT_COLUMNS: dict[str, InstrumentedAttribute[object]] = (
+    build_sort_column_mapping(Region, REGION_ALLOWED_SORT_COLUMNS)
+)
 
 
 class RegionRepository(SQLAlchemyRepository[Region, int]):

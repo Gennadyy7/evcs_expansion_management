@@ -7,20 +7,16 @@ from sqlalchemy.orm import InstrumentedAttribute
 from app.core.logging import get_logger
 from app.core.query_params import SortParams
 from app.core.repositories.sqlalchemy import SQLAlchemyRepository
-from app.core.repositories.utils import escape_like_pattern
+from app.core.repositories.utils import build_sort_column_mapping, escape_like_pattern
 from app.features.pm.models import StageExecution
+from app.features.reference.constants import PROJECT_STAGE_ALLOWED_SORT_COLUMNS
 from app.features.reference.models import ProjectStage
 
 logger = get_logger(__name__)
 
-_PROJECT_STAGE_SORT_COLUMNS: dict[str, InstrumentedAttribute[object]] = {
-    'stage_no': ProjectStage.stage_no,
-    'code': ProjectStage.code,
-    'name_ru': ProjectStage.name_ru,
-    'is_milestone': ProjectStage.is_milestone,
-    'created_at': ProjectStage.created_at,
-    'updated_at': ProjectStage.updated_at,
-}
+_PROJECT_STAGE_SORT_COLUMNS: dict[str, InstrumentedAttribute[object]] = (
+    build_sort_column_mapping(ProjectStage, PROJECT_STAGE_ALLOWED_SORT_COLUMNS)
+)
 
 
 class ProjectStageRepository(SQLAlchemyRepository[ProjectStage, int]):

@@ -7,7 +7,7 @@ from sqlalchemy.orm import InstrumentedAttribute
 from app.core.logging import get_logger
 from app.core.query_params import SortParams
 from app.core.repositories.sqlalchemy import SQLAlchemyRepository
-from app.core.repositories.utils import escape_like_pattern
+from app.core.repositories.utils import build_sort_column_mapping, escape_like_pattern
 from app.features.finance.models import (
     CapexActual,
     CapexBudget,
@@ -15,19 +15,17 @@ from app.features.finance.models import (
     CapexForecastEac,
     OpexEntry,
 )
-from app.features.reference.constants import CostKind
+from app.features.reference.constants import (
+    COST_CATEGORY_ALLOWED_SORT_COLUMNS,
+    CostKind,
+)
 from app.features.reference.models import CostCategory
 
 logger = get_logger(__name__)
 
-_COST_CATEGORY_SORT_COLUMNS: dict[str, InstrumentedAttribute[object]] = {
-    'category_id': CostCategory.category_id,
-    'cost_kind': CostCategory.cost_kind,
-    'code': CostCategory.code,
-    'name_ru': CostCategory.name_ru,
-    'created_at': CostCategory.created_at,
-    'updated_at': CostCategory.updated_at,
-}
+_COST_CATEGORY_SORT_COLUMNS: dict[str, InstrumentedAttribute[object]] = (
+    build_sort_column_mapping(CostCategory, COST_CATEGORY_ALLOWED_SORT_COLUMNS)
+)
 
 
 class CostCategoryRepository(SQLAlchemyRepository[CostCategory, int]):

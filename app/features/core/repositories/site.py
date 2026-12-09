@@ -8,8 +8,8 @@ from sqlalchemy.orm import InstrumentedAttribute
 from app.core.logging import get_logger
 from app.core.query_params import SortParams
 from app.core.repositories.sqlalchemy import SQLAlchemyRepository
-from app.core.repositories.utils import escape_like_pattern
-from app.features.core.constants import SiteStatus
+from app.core.repositories.utils import build_sort_column_mapping, escape_like_pattern
+from app.features.core.constants import SITE_ALLOWED_SORT_COLUMNS, SiteStatus
 from app.features.core.models import (
     ChargingStation,
     GridConnection,
@@ -22,17 +22,9 @@ from app.features.pm.models import Project
 
 logger = get_logger(__name__)
 
-_SITE_SORT_COLUMNS: dict[str, InstrumentedAttribute[object]] = {
-    'site_id': Site.site_id,
-    'site_code': Site.site_code,
-    'name_ru': Site.name_ru,
-    'site_status': Site.site_status,
-    'investment_priority': Site.investment_priority,
-    'planned_go_live': Site.planned_go_live,
-    'actual_go_live': Site.actual_go_live,
-    'created_at': Site.created_at,
-    'updated_at': Site.updated_at,
-}
+_SITE_SORT_COLUMNS: dict[str, InstrumentedAttribute[object]] = (
+    build_sort_column_mapping(Site, SITE_ALLOWED_SORT_COLUMNS)
+)
 
 
 class SiteRepository(SQLAlchemyRepository[Site, UUID]):

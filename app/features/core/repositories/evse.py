@@ -15,8 +15,12 @@ from sqlalchemy.orm import InstrumentedAttribute
 from app.core.logging import get_logger
 from app.core.query_params import SortParams
 from app.core.repositories.sqlalchemy import SQLAlchemyRepository
-from app.core.repositories.utils import escape_like_pattern
-from app.features.core.constants import CurrentKind, EvseLifecycleStatus
+from app.core.repositories.utils import build_sort_column_mapping, escape_like_pattern
+from app.features.core.constants import (
+    EVSE_ALLOWED_SORT_COLUMNS,
+    CurrentKind,
+    EvseLifecycleStatus,
+)
 from app.features.core.models import Connector, Evse
 from app.features.integration.models import ExternalIdentity
 from app.features.ops.models import Alarm, ChargingSession, EvseDaily, Outage
@@ -24,18 +28,9 @@ from app.features.pm.models import CommissioningTest
 
 logger = get_logger(__name__)
 
-_EVSE_SORT_COLUMNS: dict[str, InstrumentedAttribute[object]] = {
-    'evse_id': Evse.evse_id,
-    'evse_code': Evse.evse_code,
-    'position_number': Evse.position_number,
-    'nominal_power_kw': Evse.nominal_power_kw,
-    'current_kind': Evse.current_kind,
-    'commissioned_at': Evse.commissioned_at,
-    'retired_at': Evse.retired_at,
-    'lifecycle_status': Evse.lifecycle_status,
-    'created_at': Evse.created_at,
-    'updated_at': Evse.updated_at,
-}
+_EVSE_SORT_COLUMNS: dict[str, InstrumentedAttribute[object]] = (
+    build_sort_column_mapping(Evse, EVSE_ALLOWED_SORT_COLUMNS)
+)
 
 
 class EvseRepository(SQLAlchemyRepository[Evse, UUID]):

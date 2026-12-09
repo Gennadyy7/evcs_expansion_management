@@ -8,22 +8,16 @@ from sqlalchemy.orm import InstrumentedAttribute
 from app.core.logging import get_logger
 from app.core.query_params import SortParams
 from app.core.repositories.sqlalchemy import SQLAlchemyRepository
-from app.core.repositories.utils import escape_like_pattern
+from app.core.repositories.utils import build_sort_column_mapping, escape_like_pattern
+from app.features.core.constants import PROGRAM_ALLOWED_SORT_COLUMNS
 from app.features.core.models import Program, Site
 from app.features.pm.models import NetworkPlan
 
 logger = get_logger(__name__)
 
-_PROGRAM_SORT_COLUMNS: dict[str, InstrumentedAttribute[object]] = {
-    'program_id': Program.program_id,
-    'program_code': Program.program_code,
-    'name_ru': Program.name_ru,
-    'period_start': Program.period_start,
-    'period_end': Program.period_end,
-    'approved_budget_byn': Program.approved_budget_byn,
-    'created_at': Program.created_at,
-    'updated_at': Program.updated_at,
-}
+_PROGRAM_SORT_COLUMNS: dict[str, InstrumentedAttribute[object]] = (
+    build_sort_column_mapping(Program, PROGRAM_ALLOWED_SORT_COLUMNS)
+)
 
 
 class ProgramRepository(SQLAlchemyRepository[Program, UUID]):

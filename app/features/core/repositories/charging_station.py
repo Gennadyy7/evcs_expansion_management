@@ -16,8 +16,11 @@ from sqlalchemy.orm import InstrumentedAttribute
 from app.core.logging import get_logger
 from app.core.query_params import SortParams
 from app.core.repositories.sqlalchemy import SQLAlchemyRepository
-from app.core.repositories.utils import escape_like_pattern
-from app.features.core.constants import StationLifecycleStatus
+from app.core.repositories.utils import build_sort_column_mapping, escape_like_pattern
+from app.features.core.constants import (
+    STATION_ALLOWED_SORT_COLUMNS,
+    StationLifecycleStatus,
+)
 from app.features.core.models import ChargingStation, Connector, Evse
 from app.features.finance.models import (
     CapexActual,
@@ -38,17 +41,9 @@ from app.features.pm.models import CommissioningTest, DeliveryItem
 
 logger = get_logger(__name__)
 
-_STATION_SORT_COLUMNS: dict[str, InstrumentedAttribute[object]] = {
-    'station_id': ChargingStation.station_id,
-    'station_code': ChargingStation.station_code,
-    'rated_total_power_kw': ChargingStation.rated_total_power_kw,
-    'installed_at': ChargingStation.installed_at,
-    'commissioned_at': ChargingStation.commissioned_at,
-    'retired_at': ChargingStation.retired_at,
-    'lifecycle_status': ChargingStation.lifecycle_status,
-    'created_at': ChargingStation.created_at,
-    'updated_at': ChargingStation.updated_at,
-}
+_STATION_SORT_COLUMNS: dict[str, InstrumentedAttribute[object]] = (
+    build_sort_column_mapping(ChargingStation, STATION_ALLOWED_SORT_COLUMNS)
+)
 
 
 class ChargingStationRepository(SQLAlchemyRepository[ChargingStation, UUID]):

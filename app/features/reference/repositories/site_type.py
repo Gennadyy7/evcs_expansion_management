@@ -7,19 +7,16 @@ from sqlalchemy.orm import InstrumentedAttribute
 from app.core.logging import get_logger
 from app.core.query_params import SortParams
 from app.core.repositories.sqlalchemy import SQLAlchemyRepository
-from app.core.repositories.utils import escape_like_pattern
+from app.core.repositories.utils import build_sort_column_mapping, escape_like_pattern
 from app.features.core.models import Site
+from app.features.reference.constants import SITE_TYPE_ALLOWED_SORT_COLUMNS
 from app.features.reference.models import SiteType
 
 logger = get_logger(__name__)
 
-_SITE_TYPE_SORT_COLUMNS: dict[str, InstrumentedAttribute[object]] = {
-    'site_type_id': SiteType.site_type_id,
-    'code': SiteType.code,
-    'name_ru': SiteType.name_ru,
-    'created_at': SiteType.created_at,
-    'updated_at': SiteType.updated_at,
-}
+_SITE_TYPE_SORT_COLUMNS: dict[str, InstrumentedAttribute[object]] = (
+    build_sort_column_mapping(SiteType, SITE_TYPE_ALLOWED_SORT_COLUMNS)
+)
 
 
 class SiteTypeRepository(SQLAlchemyRepository[SiteType, int]):
