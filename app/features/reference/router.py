@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Path, Query, Response, status
 
-from app.core.pagination import PaginatedResponse
+from app.core.pagination import PageLimitQuery, PaginatedResponse
 from app.features.reference.constants import (
     REGION_TREE_DEFAULT_DEPTH,
     REGION_TREE_MAX_DEPTH,
@@ -70,10 +70,7 @@ _PROJECT_STAGES_TAG = 'Reference: Project Stages'
 async def list_regions(
     service: RegionServiceDep,
     page: Annotated[int, Query(ge=1, description='Page number')] = 1,
-    limit: Annotated[
-        int | None,
-        Query(ge=1, description='Number of items per page'),
-    ] = None,
+    limit: PageLimitQuery = None,
     sort_by: Annotated[
         str | None,
         Query(
@@ -220,10 +217,7 @@ async def delete_region(
 async def list_charger_types(
     service: ChargerTypeServiceDep,
     page: Annotated[int, Query(ge=1, description='Page number')] = 1,
-    limit: Annotated[
-        int | None,
-        Query(ge=1, description='Number of items per page'),
-    ] = None,
+    limit: PageLimitQuery = None,
     sort_by: Annotated[
         str | None,
         Query(
@@ -327,10 +321,7 @@ async def delete_charger_type(
 async def list_connector_types(
     service: ConnectorTypeServiceDep,
     page: Annotated[int, Query(ge=1, description='Page number')] = 1,
-    limit: Annotated[
-        int | None,
-        Query(ge=1, description='Number of items per page'),
-    ] = None,
+    limit: PageLimitQuery = None,
     sort_by: Annotated[
         str | None,
         Query(
@@ -434,10 +425,7 @@ async def delete_connector_type(
 async def list_site_types(
     service: SiteTypeServiceDep,
     page: Annotated[int, Query(ge=1, description='Page number')] = 1,
-    limit: Annotated[
-        int | None,
-        Query(ge=1, description='Number of items per page'),
-    ] = None,
+    limit: PageLimitQuery = None,
     sort_by: Annotated[
         str | None,
         Query(
@@ -535,10 +523,7 @@ async def delete_site_type(
 async def list_cost_categories(
     service: CostCategoryServiceDep,
     page: Annotated[int, Query(ge=1, description='Page number')] = 1,
-    limit: Annotated[
-        int | None,
-        Query(ge=1, description='Number of items per page'),
-    ] = None,
+    limit: PageLimitQuery = None,
     sort_by: Annotated[
         str | None,
         Query(
@@ -648,10 +633,7 @@ async def delete_cost_category(
 async def list_project_stages(
     service: ProjectStageServiceDep,
     page: Annotated[int, Query(ge=1, description='Page number')] = 1,
-    limit: Annotated[
-        int | None,
-        Query(ge=1, description='Number of items per page'),
-    ] = None,
+    limit: PageLimitQuery = None,
     sort_by: Annotated[
         str | None,
         Query(

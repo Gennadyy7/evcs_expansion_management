@@ -3,7 +3,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Path, Query, Response, status
 
-from app.core.pagination import PaginatedResponse
+from app.core.pagination import PageLimitQuery, PaginatedResponse
 from app.features.core.constants import (
     CurrentKind,
     EvseLifecycleStatus,
@@ -65,10 +65,7 @@ _EVSES_TAG = 'Core: EVSEs'
 async def list_organizations(
     service: OrganizationServiceDep,
     page: Annotated[int, Query(ge=1, description='Page number')] = 1,
-    limit: Annotated[
-        int | None,
-        Query(ge=1, description='Number of items per page'),
-    ] = None,
+    limit: PageLimitQuery = None,
     sort_by: Annotated[
         str | None,
         Query(
@@ -184,10 +181,7 @@ async def delete_organization(
 async def list_programs(
     service: ProgramServiceDep,
     page: Annotated[int, Query(ge=1, description='Page number')] = 1,
-    limit: Annotated[
-        int | None,
-        Query(ge=1, description='Number of items per page'),
-    ] = None,
+    limit: PageLimitQuery = None,
     sort_by: Annotated[
         str | None,
         Query(
@@ -287,10 +281,7 @@ async def delete_program(
 async def list_sites(
     service: SiteServiceDep,
     page: Annotated[int, Query(ge=1, description='Page number')] = 1,
-    limit: Annotated[
-        int | None,
-        Query(ge=1, description='Number of items per page'),
-    ] = None,
+    limit: PageLimitQuery = None,
     sort_by: Annotated[
         str | None,
         Query(
@@ -415,10 +406,7 @@ async def delete_site(
 async def list_stations(
     service: ChargingStationServiceDep,
     page: Annotated[int, Query(ge=1, description='Page number')] = 1,
-    limit: Annotated[
-        int | None,
-        Query(ge=1, description='Number of items per page'),
-    ] = None,
+    limit: PageLimitQuery = None,
     sort_by: Annotated[
         str | None,
         Query(
@@ -533,10 +521,7 @@ async def delete_station(
 async def list_evses(
     service: EvseServiceDep,
     page: Annotated[int, Query(ge=1, description='Page number')] = 1,
-    limit: Annotated[
-        int | None,
-        Query(ge=1, description='Number of items per page'),
-    ] = None,
+    limit: PageLimitQuery = None,
     sort_by: Annotated[
         str | None,
         Query(

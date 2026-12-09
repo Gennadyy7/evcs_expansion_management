@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from math import ceil
+from typing import Annotated
 
+from fastapi import Query
 from pydantic import BaseModel, Field
 
 from app.core.config import settings
@@ -10,7 +12,13 @@ class PaginationMeta(BaseModel):
     total_items: int = Field(ge=0)
     total_pages: int = Field(ge=0)
     current_page: int = Field(ge=1)
-    limit: int = Field(ge=1)
+    limit: int = Field(
+        ge=1,
+        description=(
+            'Page size actually applied by the server. Equals the requested '
+            '`limit`, or the server maximum if the request was capped.'
+        ),
+    )
     has_more: bool
 
 
@@ -26,9 +34,16 @@ class PaginationParams:
     offset: int
 
 
+def effective_default_limit() -> int:
+    return min(
+        settings.API_PAGINATION_DEFAULT_LIMIT,
+        settings.API_PAGINATION_MAX_LIMIT,
+    )
+
+
 def resolve_limit(requested_limit: int | None) -> int:
     if requested_limit is None:
-        return settings.API_PAGINATION_DEFAULT_LIMIT
+        return effective_default_limit()
     return min(requested_limit, settings.API_PAGINATION_MAX_LIMIT)
 
 
@@ -74,3 +89,18 @@ def build_paginated_response[ItemT](
             limit=limit,
         ),
     )
+
+
+LIMIT_QUERY_DESCRIPTION: str = (
+    'Number of items per page. '
+    f'If omitted, {effective_default_limit()} items are returned. '
+    f'Values above the server maximum ({settings.API_PAGINATION_MAX_LIMIT}) '
+    'are accepted but silently capped to it; the applied page size is '
+    'returned in meta.limit.'
+)
+
+
+PageLimitQuery = Annotated[
+    int | None,
+    Query(ge=1, description=LIMIT_QUERY_DESCRIPTION),
+]

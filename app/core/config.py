@@ -59,7 +59,16 @@ class Settings(BaseSettings):
                 f'Database configuration incomplete. DB_URL is not set. '
                 f'Required environment variables: {", ".join(missing)}'
             )
+        return self
 
+    @model_validator(mode='after')
+    def validate_pagination_limits(self) -> Self:
+        if self.API_PAGINATION_DEFAULT_LIMIT > self.API_PAGINATION_MAX_LIMIT:
+            raise ValueError(
+                'API_PAGINATION_DEFAULT_LIMIT '
+                f'({self.API_PAGINATION_DEFAULT_LIMIT}) must not exceed '
+                f'API_PAGINATION_MAX_LIMIT ({self.API_PAGINATION_MAX_LIMIT})'
+            )
         return self
 
     @property
