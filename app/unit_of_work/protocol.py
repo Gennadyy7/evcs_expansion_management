@@ -4,6 +4,7 @@ from typing import Protocol, Self
 from app.features.core.repositories.charging_station import (
     ChargingStationRepository,
 )
+from app.features.core.repositories.connector import ConnectorRepository
 from app.features.core.repositories.evse import EvseRepository
 from app.features.core.repositories.grid_connection import (
     GridConnectionRepository,
@@ -36,6 +37,9 @@ class UnitOfWorkProtocol(Protocol):
 
     @property
     def connector_types(self) -> ConnectorTypeRepository: ...
+
+    @property
+    def connectors(self) -> ConnectorRepository: ...
 
     @property
     def cost_categories(self) -> CostCategoryRepository: ...

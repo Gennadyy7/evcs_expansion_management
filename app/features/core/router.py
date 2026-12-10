@@ -14,6 +14,7 @@ from app.features.core.constants import (
 )
 from app.features.core.dependencies import (
     ChargingStationServiceDep,
+    ConnectorServiceDep,
     EvseServiceDep,
     GridConnectionServiceDep,
     OrganizationServiceDep,
@@ -24,6 +25,11 @@ from app.features.core.schemas.charging_station import (
     ChargingStationCreate,
     ChargingStationResponse,
     ChargingStationUpdate,
+)
+from app.features.core.schemas.connector import (
+    ConnectorCreate,
+    ConnectorResponse,
+    ConnectorUpdate,
 )
 from app.features.core.schemas.evse import (
     EvseCreate,
@@ -59,6 +65,7 @@ _SITES_TAG = 'Core: Sites'
 _STATIONS_TAG = 'Core: Charging Stations'
 _EVSES_TAG = 'Core: EVSEs'
 _GRID_CONNECTIONS_TAG = 'Core: Grid Connections'
+_CONNECTORS_TAG = 'Core: Connectors'
 
 
 # Organizations
@@ -754,4 +761,104 @@ async def delete_grid_connection(
     ],
 ) -> Response:
     await service.delete_grid_connection(grid_connection_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# Connectors
+
+
+@router.get(
+    '/connectors',
+    response_model=PaginatedResponse[ConnectorResponse],
+    tags=[_CONNECTORS_TAG],
+    summary='List connectors with pagination, sorting and filtering',
+)
+async def list_connectors(
+    service: ConnectorServiceDep,
+    page: Annotated[int, Query(ge=1, description='Page number')] = 1,
+    limit: PageLimitQuery = None,
+    sort_by: Annotated[
+        str | None,
+        Query(
+            description=(
+                'Sort field (connector_id, connector_no, '
+                'rated_power_kw, created_at, updated_at)'
+            )
+        ),
+    ] = None,
+    sort_order: Annotated[
+        str | None,
+        Query(description='Sort direction (asc, desc)'),
+    ] = None,
+    evse_id: Annotated[
+        UUID | None,
+        Query(description='Filter by EVSE ID'),
+    ] = None,
+    connector_type_id: Annotated[
+        int | None,
+        Query(gt=0, description='Filter by connector type ID'),
+    ] = None,
+) -> PaginatedResponse[ConnectorResponse]:
+    return await service.list_connectors(
+        page=page,
+        limit=limit,
+        sort_by=sort_by,
+        sort_order=sort_order,
+        evse_id=evse_id,
+        connector_type_id=connector_type_id,
+    )
+
+
+@router.get(
+    '/connectors/{connector_id}',
+    response_model=ConnectorResponse,
+    tags=[_CONNECTORS_TAG],
+    summary='Get connector by ID',
+)
+async def get_connector(
+    service: ConnectorServiceDep,
+    connector_id: Annotated[UUID, Path(description='Unique connector identifier')],
+) -> ConnectorResponse:
+    return await service.get_connector(connector_id)
+
+
+@router.post(
+    '/connectors',
+    response_model=ConnectorResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=[_CONNECTORS_TAG],
+    summary='Create a new connector',
+)
+async def create_connector(
+    service: ConnectorServiceDep,
+    payload: ConnectorCreate,
+) -> ConnectorResponse:
+    return await service.create_connector(payload)
+
+
+@router.patch(
+    '/connectors/{connector_id}',
+    response_model=ConnectorResponse,
+    tags=[_CONNECTORS_TAG],
+    summary='Partially update a connector',
+)
+async def update_connector(
+    service: ConnectorServiceDep,
+    connector_id: Annotated[UUID, Path(description='Unique connector identifier')],
+    payload: ConnectorUpdate,
+) -> ConnectorResponse:
+    return await service.update_connector(connector_id, payload)
+
+
+@router.delete(
+    '/connectors/{connector_id}',
+    status_code=status.HTTP_204_NO_CONTENT,
+    tags=[_CONNECTORS_TAG],
+    summary='Delete a connector',
+)
+async def delete_connector(
+    service: ConnectorServiceDep,
+    connector_id: Annotated[UUID, Path(description='Unique connector identifier')],
+) -> Response:
+    await service.delete_connector(connector_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

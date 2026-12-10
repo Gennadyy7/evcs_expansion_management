@@ -84,6 +84,18 @@ CORE_MESSAGES: dict[str, str] = {
     CoreErrorCode.GRID_CONNECTION_UTILITY_NOT_FOUND: (
         'Указанная сетевая организация не найдена'
     ),
+    CoreErrorCode.CONNECTOR_NOT_FOUND: ('Разъём зарядного оборудования не найден'),
+    CoreErrorCode.CONNECTOR_EVSE_NO_ALREADY_EXISTS: (
+        'Разъём с указанной комбинацией устройства (EVSE) и номера уже существует'
+    ),
+    CoreErrorCode.CONNECTOR_IN_USE: (
+        'Невозможно удалить разъём, так как он используется '
+        'в зарядных сессиях или внешних идентификаторах интеграции'
+    ),
+    CoreErrorCode.CONNECTOR_EVSE_NOT_FOUND: (
+        'Указанное зарядное устройство (EVSE) не найдено'
+    ),
+    CoreErrorCode.CONNECTOR_TYPE_NOT_FOUND: ('Указанный тип разъёма не найден'),
 }
 
 

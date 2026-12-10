@@ -6,6 +6,7 @@ from app.core.dependencies import UnitOfWorkDep
 from app.features.core.services.charging_station_service import (
     ChargingStationService,
 )
+from app.features.core.services.connector_service import ConnectorService
 from app.features.core.services.evse_service import EvseService
 from app.features.core.services.grid_connection_service import (
     GridConnectionService,
@@ -67,3 +68,10 @@ def get_grid_connection_service(
 GridConnectionServiceDep = Annotated[
     GridConnectionService, Depends(get_grid_connection_service)
 ]
+
+
+def get_connector_service(uow: UnitOfWorkDep) -> ConnectorService:
+    return ConnectorService(uow)
+
+
+ConnectorServiceDep = Annotated[ConnectorService, Depends(get_connector_service)]

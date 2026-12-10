@@ -7,6 +7,7 @@ from app.core.logging import get_logger
 from app.features.core.repositories.charging_station import (
     ChargingStationRepository,
 )
+from app.features.core.repositories.connector import ConnectorRepository
 from app.features.core.repositories.evse import EvseRepository
 from app.features.core.repositories.grid_connection import (
     GridConnectionRepository,
@@ -38,6 +39,7 @@ class SQLAlchemyUnitOfWork(UnitOfWorkProtocol):
     charger_types = RepositoryDescriptor(ChargerTypeRepository)
     charging_stations = RepositoryDescriptor(ChargingStationRepository)
     connector_types = RepositoryDescriptor(ConnectorTypeRepository)
+    connectors = RepositoryDescriptor(ConnectorRepository)
     cost_categories = RepositoryDescriptor(CostCategoryRepository)
     evses = RepositoryDescriptor(EvseRepository)
     grid_connections = RepositoryDescriptor(GridConnectionRepository)
