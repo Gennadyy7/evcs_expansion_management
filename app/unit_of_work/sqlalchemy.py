@@ -8,6 +8,9 @@ from app.features.core.repositories.charging_station import (
     ChargingStationRepository,
 )
 from app.features.core.repositories.evse import EvseRepository
+from app.features.core.repositories.grid_connection import (
+    GridConnectionRepository,
+)
 from app.features.core.repositories.organization import OrganizationRepository
 from app.features.core.repositories.program import ProgramRepository
 from app.features.core.repositories.site import SiteRepository
@@ -37,6 +40,7 @@ class SQLAlchemyUnitOfWork(UnitOfWorkProtocol):
     connector_types = RepositoryDescriptor(ConnectorTypeRepository)
     cost_categories = RepositoryDescriptor(CostCategoryRepository)
     evses = RepositoryDescriptor(EvseRepository)
+    grid_connections = RepositoryDescriptor(GridConnectionRepository)
     organizations = RepositoryDescriptor(OrganizationRepository)
     programs = RepositoryDescriptor(ProgramRepository)
     project_stages = RepositoryDescriptor(ProjectStageRepository)

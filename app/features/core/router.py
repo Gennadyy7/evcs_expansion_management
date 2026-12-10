@@ -7,6 +7,7 @@ from app.core.pagination import PageLimitQuery, PaginatedResponse
 from app.features.core.constants import (
     CurrentKind,
     EvseLifecycleStatus,
+    GridConnectionStatus,
     OrganizationKind,
     SiteStatus,
     StationLifecycleStatus,
@@ -14,6 +15,7 @@ from app.features.core.constants import (
 from app.features.core.dependencies import (
     ChargingStationServiceDep,
     EvseServiceDep,
+    GridConnectionServiceDep,
     OrganizationServiceDep,
     ProgramServiceDep,
     SiteServiceDep,
@@ -27,6 +29,11 @@ from app.features.core.schemas.evse import (
     EvseCreate,
     EvseResponse,
     EvseUpdate,
+)
+from app.features.core.schemas.grid_connection import (
+    GridConnectionCreate,
+    GridConnectionResponse,
+    GridConnectionUpdate,
 )
 from app.features.core.schemas.organization import (
     OrganizationCreate,
@@ -51,6 +58,7 @@ _PROGRAMS_TAG = 'Core: Programs'
 _SITES_TAG = 'Core: Sites'
 _STATIONS_TAG = 'Core: Charging Stations'
 _EVSES_TAG = 'Core: EVSEs'
+_GRID_CONNECTIONS_TAG = 'Core: Grid Connections'
 
 
 # Organizations
@@ -60,7 +68,7 @@ _EVSES_TAG = 'Core: EVSEs'
     '/organizations',
     response_model=PaginatedResponse[OrganizationResponse],
     tags=[_ORGANIZATIONS_TAG],
-    summary='List organizations with pagination, sorting, search and filtering',
+    summary=('List organizations with pagination, sorting, search and filtering'),
 )
 async def list_organizations(
     service: OrganizationServiceDep,
@@ -401,7 +409,7 @@ async def delete_site(
     '/charging-stations',
     response_model=PaginatedResponse[ChargingStationResponse],
     tags=[_STATIONS_TAG],
-    summary='List charging stations with pagination, sorting, search and filtering',
+    summary=('List charging stations with pagination, sorting, search and filtering'),
 )
 async def list_stations(
     service: ChargingStationServiceDep,
@@ -426,7 +434,9 @@ async def list_stations(
         Query(
             min_length=1,
             max_length=100,
-            description='Search by station code, manufacturer, model or serial number',
+            description=(
+                'Search by station code, manufacturer, model or serial number'
+            ),
         ),
     ] = None,
     site_id: Annotated[
@@ -621,4 +631,127 @@ async def delete_evse(
     evse_id: Annotated[UUID, Path(description='Unique EVSE identifier')],
 ) -> Response:
     await service.delete_evse(evse_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# Grid Connections
+
+
+@router.get(
+    '/grid-connections',
+    response_model=PaginatedResponse[GridConnectionResponse],
+    tags=[_GRID_CONNECTIONS_TAG],
+    summary=('List grid connections with pagination, sorting, search and filtering'),
+)
+async def list_grid_connections(
+    service: GridConnectionServiceDep,
+    page: Annotated[int, Query(ge=1, description='Page number')] = 1,
+    limit: PageLimitQuery = None,
+    sort_by: Annotated[
+        str | None,
+        Query(
+            description=(
+                'Sort field (grid_connection_id, application_no, '
+                'technical_conditions_no, requested_power_kw, '
+                'contracted_power_kw, approved_power_kw, '
+                'planned_energization_date, actual_energization_date, '
+                'status, created_at, updated_at)'
+            )
+        ),
+    ] = None,
+    sort_order: Annotated[
+        str | None,
+        Query(description='Sort direction (asc, desc)'),
+    ] = None,
+    search: Annotated[
+        str | None,
+        Query(
+            min_length=1,
+            max_length=100,
+            description=('Search by application number or technical conditions number'),
+        ),
+    ] = None,
+    site_id: Annotated[
+        UUID | None,
+        Query(description='Filter by site ID'),
+    ] = None,
+    utility_id: Annotated[
+        UUID | None,
+        Query(description='Filter by utility organization ID'),
+    ] = None,
+    status: Annotated[
+        GridConnectionStatus | None,
+        Query(description='Filter by grid connection status'),
+    ] = None,
+) -> PaginatedResponse[GridConnectionResponse]:
+    return await service.list_grid_connections(
+        page=page,
+        limit=limit,
+        sort_by=sort_by,
+        sort_order=sort_order,
+        search=search,
+        site_id=site_id,
+        utility_id=utility_id,
+        status=status,
+    )
+
+
+@router.get(
+    '/grid-connections/{grid_connection_id}',
+    response_model=GridConnectionResponse,
+    tags=[_GRID_CONNECTIONS_TAG],
+    summary='Get grid connection by ID',
+)
+async def get_grid_connection(
+    service: GridConnectionServiceDep,
+    grid_connection_id: Annotated[
+        UUID, Path(description='Unique grid connection identifier')
+    ],
+) -> GridConnectionResponse:
+    return await service.get_grid_connection(grid_connection_id)
+
+
+@router.post(
+    '/grid-connections',
+    response_model=GridConnectionResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=[_GRID_CONNECTIONS_TAG],
+    summary='Create a new grid connection',
+)
+async def create_grid_connection(
+    service: GridConnectionServiceDep,
+    payload: GridConnectionCreate,
+) -> GridConnectionResponse:
+    return await service.create_grid_connection(payload)
+
+
+@router.patch(
+    '/grid-connections/{grid_connection_id}',
+    response_model=GridConnectionResponse,
+    tags=[_GRID_CONNECTIONS_TAG],
+    summary='Partially update a grid connection',
+)
+async def update_grid_connection(
+    service: GridConnectionServiceDep,
+    grid_connection_id: Annotated[
+        UUID, Path(description='Unique grid connection identifier')
+    ],
+    payload: GridConnectionUpdate,
+) -> GridConnectionResponse:
+    return await service.update_grid_connection(grid_connection_id, payload)
+
+
+@router.delete(
+    '/grid-connections/{grid_connection_id}',
+    status_code=status.HTTP_204_NO_CONTENT,
+    tags=[_GRID_CONNECTIONS_TAG],
+    summary='Delete a grid connection',
+)
+async def delete_grid_connection(
+    service: GridConnectionServiceDep,
+    grid_connection_id: Annotated[
+        UUID, Path(description='Unique grid connection identifier')
+    ],
+) -> Response:
+    await service.delete_grid_connection(grid_connection_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

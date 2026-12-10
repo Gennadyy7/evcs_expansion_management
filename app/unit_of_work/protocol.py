@@ -5,10 +5,15 @@ from app.features.core.repositories.charging_station import (
     ChargingStationRepository,
 )
 from app.features.core.repositories.evse import EvseRepository
+from app.features.core.repositories.grid_connection import (
+    GridConnectionRepository,
+)
 from app.features.core.repositories.organization import OrganizationRepository
 from app.features.core.repositories.program import ProgramRepository
 from app.features.core.repositories.site import SiteRepository
-from app.features.reference.repositories.charger_type import ChargerTypeRepository
+from app.features.reference.repositories.charger_type import (
+    ChargerTypeRepository,
+)
 from app.features.reference.repositories.connector_type import (
     ConnectorTypeRepository,
 )
@@ -37,6 +42,9 @@ class UnitOfWorkProtocol(Protocol):
 
     @property
     def evses(self) -> EvseRepository: ...
+
+    @property
+    def grid_connections(self) -> GridConnectionRepository: ...
 
     @property
     def organizations(self) -> OrganizationRepository: ...

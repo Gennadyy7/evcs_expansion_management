@@ -84,6 +84,9 @@ class CoreErrorCode(StrEnum):
     EVSE_IN_USE = 'EVSE_IN_USE'
     EVSE_STATION_NOT_FOUND = 'EVSE_STATION_NOT_FOUND'
     EVSE_DATES_INVALID = 'EVSE_DATES_INVALID'
+    GRID_CONNECTION_NOT_FOUND = 'GRID_CONNECTION_NOT_FOUND'
+    GRID_CONNECTION_SITE_NOT_FOUND = 'GRID_CONNECTION_SITE_NOT_FOUND'
+    GRID_CONNECTION_UTILITY_NOT_FOUND = 'GRID_CONNECTION_UTILITY_NOT_FOUND'
 
 
 ORGANIZATION_ALLOWED_SORT_COLUMNS: frozenset[str] = frozenset(
@@ -162,3 +165,21 @@ EVSE_ALLOWED_SORT_COLUMNS: frozenset[str] = frozenset(
 )
 EVSE_DEFAULT_SORT_BY: str = 'evse_code'
 EVSE_DEFAULT_SORT_ORDER: SortOrder = 'asc'
+
+GRID_CONNECTION_ALLOWED_SORT_COLUMNS: frozenset[str] = frozenset(
+    {
+        'grid_connection_id',
+        'application_no',
+        'technical_conditions_no',
+        'requested_power_kw',
+        'contracted_power_kw',
+        'approved_power_kw',
+        'planned_energization_date',
+        'actual_energization_date',
+        'status',
+        'created_at',
+        'updated_at',
+    }
+)
+GRID_CONNECTION_DEFAULT_SORT_BY: str = 'created_at'
+GRID_CONNECTION_DEFAULT_SORT_ORDER: SortOrder = 'desc'

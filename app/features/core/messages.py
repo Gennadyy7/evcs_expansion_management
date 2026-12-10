@@ -79,6 +79,11 @@ CORE_MESSAGES: dict[str, str] = {
     CoreErrorCode.EVSE_DATES_INVALID: (
         'Дата вывода из эксплуатации не может быть раньше даты ввода в эксплуатацию'
     ),
+    CoreErrorCode.GRID_CONNECTION_NOT_FOUND: ('Подключение к электросети не найдено'),
+    CoreErrorCode.GRID_CONNECTION_SITE_NOT_FOUND: ('Указанная площадка не найдена'),
+    CoreErrorCode.GRID_CONNECTION_UTILITY_NOT_FOUND: (
+        'Указанная сетевая организация не найдена'
+    ),
 }
 
 

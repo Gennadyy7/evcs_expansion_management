@@ -7,6 +7,9 @@ from app.features.core.services.charging_station_service import (
     ChargingStationService,
 )
 from app.features.core.services.evse_service import EvseService
+from app.features.core.services.grid_connection_service import (
+    GridConnectionService,
+)
 from app.features.core.services.organization_service import (
     OrganizationService,
 )
@@ -53,3 +56,14 @@ def get_evse_service(uow: UnitOfWorkDep) -> EvseService:
 
 
 EvseServiceDep = Annotated[EvseService, Depends(get_evse_service)]
+
+
+def get_grid_connection_service(
+    uow: UnitOfWorkDep,
+) -> GridConnectionService:
+    return GridConnectionService(uow)
+
+
+GridConnectionServiceDep = Annotated[
+    GridConnectionService, Depends(get_grid_connection_service)
+]
