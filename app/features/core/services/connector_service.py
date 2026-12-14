@@ -104,8 +104,16 @@ class ConnectorService:
         update_data = payload.model_dump(exclude_unset=True)
         if not update_data:
             return ConnectorResponse.model_validate(connector)
-        new_evse_id = update_data.get('evse_id', connector.evse_id)
-        new_connector_no = update_data.get('connector_no', connector.connector_no)
+        evse_id_candidate = update_data.get('evse_id')
+        new_evse_id = (
+            connector.evse_id if evse_id_candidate is None else evse_id_candidate
+        )
+        connector_no_candidate = update_data.get('connector_no')
+        new_connector_no = (
+            connector.connector_no
+            if connector_no_candidate is None
+            else connector_no_candidate
+        )
         if (
             ('evse_id' in update_data or 'connector_no' in update_data)
             and new_evse_id is not None

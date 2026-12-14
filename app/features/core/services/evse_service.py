@@ -130,8 +130,14 @@ class EvseService:
                     self._raise_code_already_exists(new_code)
             evse.evse_code = new_code
 
-        new_station_id = update_data.get('station_id', evse.station_id)
-        new_position = update_data.get('position_number', evse.position_number)
+        station_id_candidate = update_data.get('station_id')
+        new_station_id = (
+            evse.station_id if station_id_candidate is None else station_id_candidate
+        )
+        position_candidate = update_data.get('position_number')
+        new_position = (
+            evse.position_number if position_candidate is None else position_candidate
+        )
         if (
             ('station_id' in update_data or 'position_number' in update_data)
             and new_station_id is not None
