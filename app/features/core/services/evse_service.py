@@ -159,13 +159,8 @@ class EvseService:
             station_id=update_data.get('station_id'),
         )
 
-        if 'station_id' in update_data and update_data['station_id'] is not None:
-            evse.station_id = update_data['station_id']
-        if (
-            'position_number' in update_data
-            and update_data['position_number'] is not None
-        ):
-            evse.position_number = update_data['position_number']
+        evse.station_id = new_station_id
+        evse.position_number = new_position
         if (
             'nominal_power_kw' in update_data
             and update_data['nominal_power_kw'] is not None

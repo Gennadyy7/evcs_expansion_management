@@ -132,10 +132,8 @@ class ConnectorService:
             evse_id=update_data.get('evse_id'),
             connector_type_id=update_data.get('connector_type_id'),
         )
-        if 'evse_id' in update_data and update_data['evse_id'] is not None:
-            connector.evse_id = update_data['evse_id']
-        if 'connector_no' in update_data and update_data['connector_no'] is not None:
-            connector.connector_no = update_data['connector_no']
+        connector.evse_id = new_evse_id
+        connector.connector_no = new_connector_no
         if (
             'connector_type_id' in update_data
             and update_data['connector_type_id'] is not None
