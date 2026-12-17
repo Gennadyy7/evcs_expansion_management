@@ -15,6 +15,9 @@ from app.features.core.services.organization_service import (
     OrganizationService,
 )
 from app.features.core.services.program_service import ProgramService
+from app.features.core.services.site_capacity_history_service import (
+    SiteCapacityHistoryService,
+)
 from app.features.core.services.site_service import SiteService
 
 
@@ -75,3 +78,14 @@ def get_connector_service(uow: UnitOfWorkDep) -> ConnectorService:
 
 
 ConnectorServiceDep = Annotated[ConnectorService, Depends(get_connector_service)]
+
+
+def get_site_capacity_history_service(
+    uow: UnitOfWorkDep,
+) -> SiteCapacityHistoryService:
+    return SiteCapacityHistoryService(uow)
+
+
+SiteCapacityHistoryServiceDep = Annotated[
+    SiteCapacityHistoryService, Depends(get_site_capacity_history_service)
+]

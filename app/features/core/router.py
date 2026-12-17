@@ -19,6 +19,7 @@ from app.features.core.dependencies import (
     GridConnectionServiceDep,
     OrganizationServiceDep,
     ProgramServiceDep,
+    SiteCapacityHistoryServiceDep,
     SiteServiceDep,
 )
 from app.features.core.schemas.charging_station import (
@@ -56,6 +57,11 @@ from app.features.core.schemas.site import (
     SiteResponse,
     SiteUpdate,
 )
+from app.features.core.schemas.site_capacity_history import (
+    SiteCapacityHistoryCreate,
+    SiteCapacityHistoryResponse,
+    SiteCapacityHistoryUpdate,
+)
 
 router = APIRouter(prefix='/core')
 
@@ -66,6 +72,7 @@ _STATIONS_TAG = 'Core: Charging Stations'
 _EVSES_TAG = 'Core: EVSEs'
 _GRID_CONNECTIONS_TAG = 'Core: Grid Connections'
 _CONNECTORS_TAG = 'Core: Connectors'
+_SITE_CAPACITY_HISTORY_TAG = 'Core: Site Capacity History'
 
 
 # Organizations
@@ -861,4 +868,122 @@ async def delete_connector(
     connector_id: Annotated[UUID, Path(description='Unique connector identifier')],
 ) -> Response:
     await service.delete_connector(connector_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# Site Capacity History
+
+
+@router.get(
+    '/site-capacity-history',
+    response_model=PaginatedResponse[SiteCapacityHistoryResponse],
+    tags=[_SITE_CAPACITY_HISTORY_TAG],
+    summary=(
+        'List site capacity history with pagination, sorting, search and filtering'
+    ),
+)
+async def list_site_capacity_history(
+    service: SiteCapacityHistoryServiceDep,
+    page: Annotated[int, Query(ge=1, description='Page number')] = 1,
+    limit: PageLimitQuery = None,
+    sort_by: Annotated[
+        str | None,
+        Query(
+            description=(
+                'Sort field (site_capacity_id, valid_from, valid_to, '
+                'installed_station_power_kw, simultaneous_power_limit_kw, '
+                'grid_limit_kw, ports_count, created_at, updated_at)'
+            )
+        ),
+    ] = None,
+    sort_order: Annotated[
+        str | None,
+        Query(description='Sort direction (asc, desc)'),
+    ] = None,
+    search: Annotated[
+        str | None,
+        Query(
+            min_length=1,
+            max_length=100,
+            description='Search by capacity change reason',
+        ),
+    ] = None,
+    site_id: Annotated[
+        UUID | None,
+        Query(description='Filter by site ID'),
+    ] = None,
+    is_current: Annotated[
+        bool | None,
+        Query(description='Filter by current records (valid_to is null)'),
+    ] = None,
+) -> PaginatedResponse[SiteCapacityHistoryResponse]:
+    return await service.list_site_capacity_history(
+        page=page,
+        limit=limit,
+        sort_by=sort_by,
+        sort_order=sort_order,
+        search=search,
+        site_id=site_id,
+        is_current=is_current,
+    )
+
+
+@router.get(
+    '/site-capacity-history/{site_capacity_id}',
+    response_model=SiteCapacityHistoryResponse,
+    tags=[_SITE_CAPACITY_HISTORY_TAG],
+    summary='Get site capacity history record by ID',
+)
+async def get_site_capacity_history(
+    service: SiteCapacityHistoryServiceDep,
+    site_capacity_id: Annotated[
+        UUID, Path(description='Unique capacity history record identifier')
+    ],
+) -> SiteCapacityHistoryResponse:
+    return await service.get_site_capacity_history(site_capacity_id)
+
+
+@router.post(
+    '/site-capacity-history',
+    response_model=SiteCapacityHistoryResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=[_SITE_CAPACITY_HISTORY_TAG],
+    summary='Create a new site capacity history record',
+)
+async def create_site_capacity_history(
+    service: SiteCapacityHistoryServiceDep,
+    payload: SiteCapacityHistoryCreate,
+) -> SiteCapacityHistoryResponse:
+    return await service.create_site_capacity_history(payload)
+
+
+@router.patch(
+    '/site-capacity-history/{site_capacity_id}',
+    response_model=SiteCapacityHistoryResponse,
+    tags=[_SITE_CAPACITY_HISTORY_TAG],
+    summary='Partially update a site capacity history record',
+)
+async def update_site_capacity_history(
+    service: SiteCapacityHistoryServiceDep,
+    site_capacity_id: Annotated[
+        UUID, Path(description='Unique capacity history record identifier')
+    ],
+    payload: SiteCapacityHistoryUpdate,
+) -> SiteCapacityHistoryResponse:
+    return await service.update_site_capacity_history(site_capacity_id, payload)
+
+
+@router.delete(
+    '/site-capacity-history/{site_capacity_id}',
+    status_code=status.HTTP_204_NO_CONTENT,
+    tags=[_SITE_CAPACITY_HISTORY_TAG],
+    summary='Delete a site capacity history record',
+)
+async def delete_site_capacity_history(
+    service: SiteCapacityHistoryServiceDep,
+    site_capacity_id: Annotated[
+        UUID, Path(description='Unique capacity history record identifier')
+    ],
+) -> Response:
+    await service.delete_site_capacity_history(site_capacity_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

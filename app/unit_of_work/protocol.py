@@ -12,6 +12,9 @@ from app.features.core.repositories.grid_connection import (
 from app.features.core.repositories.organization import OrganizationRepository
 from app.features.core.repositories.program import ProgramRepository
 from app.features.core.repositories.site import SiteRepository
+from app.features.core.repositories.site_capacity_history import (
+    SiteCapacityHistoryRepository,
+)
 from app.features.reference.repositories.charger_type import (
     ChargerTypeRepository,
 )
@@ -61,6 +64,9 @@ class UnitOfWorkProtocol(Protocol):
 
     @property
     def regions(self) -> RegionRepository: ...
+
+    @property
+    def site_capacity_history(self) -> SiteCapacityHistoryRepository: ...
 
     @property
     def site_types(self) -> SiteTypeRepository: ...

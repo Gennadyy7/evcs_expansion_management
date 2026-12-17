@@ -92,6 +92,10 @@ class CoreErrorCode(StrEnum):
     CONNECTOR_IN_USE = 'CONNECTOR_IN_USE'
     CONNECTOR_EVSE_NOT_FOUND = 'CONNECTOR_EVSE_NOT_FOUND'
     CONNECTOR_TYPE_NOT_FOUND = 'CONNECTOR_TYPE_NOT_FOUND'
+    SITE_CAPACITY_NOT_FOUND = 'SITE_CAPACITY_NOT_FOUND'
+    SITE_CAPACITY_SITE_NOT_FOUND = 'SITE_CAPACITY_SITE_NOT_FOUND'
+    SITE_CAPACITY_PERIOD_INVALID = 'SITE_CAPACITY_PERIOD_INVALID'
+    SITE_CAPACITY_PERIOD_OVERLAP = 'SITE_CAPACITY_PERIOD_OVERLAP'
 
 
 ORGANIZATION_ALLOWED_SORT_COLUMNS: frozenset[str] = frozenset(
@@ -200,3 +204,22 @@ CONNECTOR_ALLOWED_SORT_COLUMNS: frozenset[str] = frozenset(
 )
 CONNECTOR_DEFAULT_SORT_BY: str = 'connector_no'
 CONNECTOR_DEFAULT_SORT_ORDER: SortOrder = 'asc'
+
+SITE_CAPACITY_ALLOWED_SORT_COLUMNS: frozenset[str] = frozenset(
+    {
+        'site_capacity_id',
+        'valid_from',
+        'valid_to',
+        'installed_station_power_kw',
+        'simultaneous_power_limit_kw',
+        'grid_limit_kw',
+        'ports_count',
+        'created_at',
+        'updated_at',
+    }
+)
+# Temporal entity: order by business time (valid_from), newest first, matching
+# the ix_capacity_site_valid index, rather than the technical created_at used
+# by code-less siblings such as grid_connection.
+SITE_CAPACITY_DEFAULT_SORT_BY: str = 'valid_from'
+SITE_CAPACITY_DEFAULT_SORT_ORDER: SortOrder = 'desc'

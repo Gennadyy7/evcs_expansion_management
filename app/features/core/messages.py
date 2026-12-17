@@ -96,6 +96,17 @@ CORE_MESSAGES: dict[str, str] = {
         'Указанное зарядное устройство (EVSE) не найдено'
     ),
     CoreErrorCode.CONNECTOR_TYPE_NOT_FOUND: ('Указанный тип разъёма не найден'),
+    CoreErrorCode.SITE_CAPACITY_NOT_FOUND: (
+        'Запись истории мощности площадки не найдена'
+    ),
+    CoreErrorCode.SITE_CAPACITY_SITE_NOT_FOUND: ('Указанная площадка не найдена'),
+    CoreErrorCode.SITE_CAPACITY_PERIOD_INVALID: (
+        'Дата окончания периода действия должна быть позже даты начала'
+    ),
+    CoreErrorCode.SITE_CAPACITY_PERIOD_OVERLAP: (
+        'Период действия пересекается с существующей записью '
+        'истории мощности этой площадки'
+    ),
 }
 
 
