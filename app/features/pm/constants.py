@@ -1,5 +1,7 @@
 from enum import StrEnum
 
+from app.core.query_params import SortOrder
+
 
 class ProjectType(StrEnum):
     NEW_BUILD = 'NEW_BUILD'
@@ -113,3 +115,30 @@ class IssueStatus(StrEnum):
     RESOLVED = 'RESOLVED'
     CLOSED = 'CLOSED'
     CANCELLED = 'CANCELLED'
+
+
+class PmErrorCode(StrEnum):
+    PROJECT_NOT_FOUND = 'PROJECT_NOT_FOUND'
+    PROJECT_CODE_ALREADY_EXISTS = 'PROJECT_CODE_ALREADY_EXISTS'
+    PROJECT_IN_USE = 'PROJECT_IN_USE'
+    PROJECT_SITE_NOT_FOUND = 'PROJECT_SITE_NOT_FOUND'
+    PROJECT_DATES_INVALID = 'PROJECT_DATES_INVALID'
+
+
+PROJECT_ALLOWED_SORT_COLUMNS: frozenset[str] = frozenset(
+    {
+        'project_id',
+        'project_code',
+        'project_type',
+        'name_ru',
+        'status',
+        'baseline_start',
+        'baseline_finish',
+        'forecast_finish',
+        'actual_finish',
+        'created_at',
+        'updated_at',
+    }
+)
+PROJECT_DEFAULT_SORT_BY: str = 'project_code'
+PROJECT_DEFAULT_SORT_ORDER: SortOrder = 'asc'

@@ -15,6 +15,7 @@ from app.features.core.repositories.site import SiteRepository
 from app.features.core.repositories.site_capacity_history import (
     SiteCapacityHistoryRepository,
 )
+from app.features.pm.repositories.project import ProjectRepository
 from app.features.reference.repositories.charger_type import (
     ChargerTypeRepository,
 )
@@ -61,6 +62,9 @@ class UnitOfWorkProtocol(Protocol):
 
     @property
     def project_stages(self) -> ProjectStageRepository: ...
+
+    @property
+    def projects(self) -> ProjectRepository: ...
 
     @property
     def regions(self) -> RegionRepository: ...

@@ -18,6 +18,7 @@ from app.features.core.repositories.site import SiteRepository
 from app.features.core.repositories.site_capacity_history import (
     SiteCapacityHistoryRepository,
 )
+from app.features.pm.repositories.project import ProjectRepository
 from app.features.reference.repositories.charger_type import (
     ChargerTypeRepository,
 )
@@ -49,6 +50,7 @@ class SQLAlchemyUnitOfWork(UnitOfWorkProtocol):
     organizations = RepositoryDescriptor(OrganizationRepository)
     programs = RepositoryDescriptor(ProgramRepository)
     project_stages = RepositoryDescriptor(ProjectStageRepository)
+    projects = RepositoryDescriptor(ProjectRepository)
     regions = RepositoryDescriptor(RegionRepository)
     site_capacity_history = RepositoryDescriptor(SiteCapacityHistoryRepository)
     site_types = RepositoryDescriptor(SiteTypeRepository)
