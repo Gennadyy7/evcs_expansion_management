@@ -16,6 +16,7 @@ from app.features.core.repositories.site_capacity_history import (
     SiteCapacityHistoryRepository,
 )
 from app.features.pm.repositories.project import ProjectRepository
+from app.features.pm.repositories.stage_execution import StageExecutionRepository
 from app.features.reference.repositories.charger_type import (
     ChargerTypeRepository,
 )
@@ -77,6 +78,9 @@ class UnitOfWorkProtocol(Protocol):
 
     @property
     def sites(self) -> SiteRepository: ...
+
+    @property
+    def stage_executions(self) -> StageExecutionRepository: ...
 
     async def __aenter__(self) -> Self: ...
 

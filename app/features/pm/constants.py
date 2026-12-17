@@ -123,6 +123,15 @@ class PmErrorCode(StrEnum):
     PROJECT_IN_USE = 'PROJECT_IN_USE'
     PROJECT_SITE_NOT_FOUND = 'PROJECT_SITE_NOT_FOUND'
     PROJECT_DATES_INVALID = 'PROJECT_DATES_INVALID'
+    STAGE_EXECUTION_NOT_FOUND = 'STAGE_EXECUTION_NOT_FOUND'
+    STAGE_EXECUTION_PROJECT_STAGE_ALREADY_EXISTS = (
+        'STAGE_EXECUTION_PROJECT_STAGE_ALREADY_EXISTS'
+    )
+    STAGE_EXECUTION_IN_USE = 'STAGE_EXECUTION_IN_USE'
+    STAGE_EXECUTION_PROJECT_NOT_FOUND = 'STAGE_EXECUTION_PROJECT_NOT_FOUND'
+    STAGE_EXECUTION_STAGE_NOT_FOUND = 'STAGE_EXECUTION_STAGE_NOT_FOUND'
+    STAGE_EXECUTION_ORGANIZATION_NOT_FOUND = 'STAGE_EXECUTION_ORGANIZATION_NOT_FOUND'
+    STAGE_EXECUTION_DATES_INVALID = 'STAGE_EXECUTION_DATES_INVALID'
 
 
 PROJECT_ALLOWED_SORT_COLUMNS: frozenset[str] = frozenset(
@@ -142,3 +151,23 @@ PROJECT_ALLOWED_SORT_COLUMNS: frozenset[str] = frozenset(
 )
 PROJECT_DEFAULT_SORT_BY: str = 'project_code'
 PROJECT_DEFAULT_SORT_ORDER: SortOrder = 'asc'
+
+STAGE_EXECUTION_ALLOWED_SORT_COLUMNS: frozenset[str] = frozenset(
+    {
+        'stage_execution_id',
+        'stage_no',
+        'status',
+        'baseline_start',
+        'baseline_finish',
+        'forecast_finish',
+        'actual_start',
+        'actual_finish',
+        'gate_approved_at',
+        'created_at',
+        'updated_at',
+    }
+)
+# Fixed lifecycle sequence 0-13: order by stage_no ascending (mirrors the
+# ref.project_stage dictionary default and the ix_stage_execution_stage_no index).
+STAGE_EXECUTION_DEFAULT_SORT_BY: str = 'stage_no'
+STAGE_EXECUTION_DEFAULT_SORT_ORDER: SortOrder = 'asc'

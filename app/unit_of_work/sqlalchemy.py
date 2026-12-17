@@ -19,6 +19,7 @@ from app.features.core.repositories.site_capacity_history import (
     SiteCapacityHistoryRepository,
 )
 from app.features.pm.repositories.project import ProjectRepository
+from app.features.pm.repositories.stage_execution import StageExecutionRepository
 from app.features.reference.repositories.charger_type import (
     ChargerTypeRepository,
 )
@@ -55,6 +56,7 @@ class SQLAlchemyUnitOfWork(UnitOfWorkProtocol):
     site_capacity_history = RepositoryDescriptor(SiteCapacityHistoryRepository)
     site_types = RepositoryDescriptor(SiteTypeRepository)
     sites = RepositoryDescriptor(SiteRepository)
+    stage_executions = RepositoryDescriptor(StageExecutionRepository)
 
     def __init__(self, session_factory: async_sessionmaker[AsyncSession]) -> None:
         self._session_factory = session_factory
