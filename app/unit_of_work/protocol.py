@@ -15,7 +15,9 @@ from app.features.core.repositories.site import SiteRepository
 from app.features.core.repositories.site_capacity_history import (
     SiteCapacityHistoryRepository,
 )
+from app.features.pm.repositories.permit import PermitRepository
 from app.features.pm.repositories.project import ProjectRepository
+from app.features.pm.repositories.project_document import ProjectDocumentRepository
 from app.features.pm.repositories.stage_execution import StageExecutionRepository
 from app.features.reference.repositories.charger_type import (
     ChargerTypeRepository,
@@ -59,7 +61,13 @@ class UnitOfWorkProtocol(Protocol):
     def organizations(self) -> OrganizationRepository: ...
 
     @property
+    def permits(self) -> PermitRepository: ...
+
+    @property
     def programs(self) -> ProgramRepository: ...
+
+    @property
+    def project_documents(self) -> ProjectDocumentRepository: ...
 
     @property
     def project_stages(self) -> ProjectStageRepository: ...

@@ -132,6 +132,14 @@ class PmErrorCode(StrEnum):
     STAGE_EXECUTION_STAGE_NOT_FOUND = 'STAGE_EXECUTION_STAGE_NOT_FOUND'
     STAGE_EXECUTION_ORGANIZATION_NOT_FOUND = 'STAGE_EXECUTION_ORGANIZATION_NOT_FOUND'
     STAGE_EXECUTION_DATES_INVALID = 'STAGE_EXECUTION_DATES_INVALID'
+    PROJECT_DOCUMENT_NOT_FOUND = 'PROJECT_DOCUMENT_NOT_FOUND'
+    PROJECT_DOCUMENT_IN_USE = 'PROJECT_DOCUMENT_IN_USE'
+    PROJECT_DOCUMENT_PROJECT_NOT_FOUND = 'PROJECT_DOCUMENT_PROJECT_NOT_FOUND'
+    PROJECT_DOCUMENT_STAGE_NOT_FOUND = 'PROJECT_DOCUMENT_STAGE_NOT_FOUND'
+    PERMIT_NOT_FOUND = 'PERMIT_NOT_FOUND'
+    PERMIT_PROJECT_NOT_FOUND = 'PERMIT_PROJECT_NOT_FOUND'
+    PERMIT_DOCUMENT_NOT_FOUND = 'PERMIT_DOCUMENT_NOT_FOUND'
+    PERMIT_ORGANIZATION_NOT_FOUND = 'PERMIT_ORGANIZATION_NOT_FOUND'
 
 
 PROJECT_ALLOWED_SORT_COLUMNS: frozenset[str] = frozenset(
@@ -171,3 +179,34 @@ STAGE_EXECUTION_ALLOWED_SORT_COLUMNS: frozenset[str] = frozenset(
 # ref.project_stage dictionary default and the ix_stage_execution_stage_no index).
 STAGE_EXECUTION_DEFAULT_SORT_BY: str = 'stage_no'
 STAGE_EXECUTION_DEFAULT_SORT_ORDER: SortOrder = 'asc'
+
+PROJECT_DOCUMENT_ALLOWED_SORT_COLUMNS: frozenset[str] = frozenset(
+    {
+        'document_id',
+        'doc_type',
+        'document_date',
+        'revision_no',
+        'created_at',
+        'updated_at',
+    }
+)
+# Code-less entity: newest first (mirrors the GridConnection default).
+PROJECT_DOCUMENT_DEFAULT_SORT_BY: str = 'created_at'
+PROJECT_DOCUMENT_DEFAULT_SORT_ORDER: SortOrder = 'desc'
+
+PERMIT_ALLOWED_SORT_COLUMNS: frozenset[str] = frozenset(
+    {
+        'permit_id',
+        'permit_type',
+        'status',
+        'application_date',
+        'due_date',
+        'received_date',
+        'created_at',
+        'updated_at',
+    }
+)
+# Deadline tracking (MVP overdue control): order by due_date ascending,
+# mirroring the ix_permit_due (due_date, status) index.
+PERMIT_DEFAULT_SORT_BY: str = 'due_date'
+PERMIT_DEFAULT_SORT_ORDER: SortOrder = 'asc'

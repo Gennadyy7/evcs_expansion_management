@@ -35,6 +35,19 @@ PM_MESSAGES: dict[str, str] = {
         'Дата окончания этапа не может быть раньше даты начала '
         '(для базового плана и фактических дат)'
     ),
+    PmErrorCode.PROJECT_DOCUMENT_NOT_FOUND: 'Документ проекта не найден',
+    PmErrorCode.PROJECT_DOCUMENT_IN_USE: (
+        'Невозможно удалить документ, так как он используется в разрешениях, '
+        'приёмочных документах поставок или отчётах пусконаладочных испытаний'
+    ),
+    PmErrorCode.PROJECT_DOCUMENT_PROJECT_NOT_FOUND: 'Указанный проект не найден',
+    PmErrorCode.PROJECT_DOCUMENT_STAGE_NOT_FOUND: 'Указанный этап проекта не найден',
+    PmErrorCode.PERMIT_NOT_FOUND: 'Разрешение не найдено',
+    PmErrorCode.PERMIT_PROJECT_NOT_FOUND: 'Указанный проект не найден',
+    PmErrorCode.PERMIT_DOCUMENT_NOT_FOUND: 'Указанный документ не найден',
+    PmErrorCode.PERMIT_ORGANIZATION_NOT_FOUND: (
+        'Указанная ответственная организация не найдена'
+    ),
 }
 
 
